@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#190e2c">
 <title>QuizQuelle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Josefin+Sans:wght@400;600;700&family=Poiret+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=JetBrains+Mono:wght@700&family=Josefin+Sans:wght@400;600;700&family=Poiret+One&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
@@ -15,6 +15,7 @@
   --cream:#efe6cf;--muted:#b9aed0;--line:rgba(201,164,92,.5);
   --ok:#3e7d58;--no:#a8433a;
   --deco:"Poiret One","Josefin Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono",Consolas,Menlo,"DejaVu Sans Mono",monospace;
   --sans:"Josefin Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --goldgrad:linear-gradient(180deg,var(--gold-hi),var(--gold) 45%,var(--gold-lo));
   --ring:linear-gradient(135deg,var(--gold-hi),var(--gold-lo) 30%,var(--gold) 55%,var(--gold-lo) 80%,var(--gold-hi));
@@ -66,7 +67,7 @@ a{color:var(--gold-hi)}code{color:var(--gold-hi)}
 input,textarea,select{font:inherit;padding:.8rem 1rem;border-radius:10px;border:1px solid var(--line);background:#140a24;color:var(--cream);width:100%}
 input::placeholder,textarea::placeholder{color:#8f80ad}
 input:focus,textarea:focus{outline:none;border-color:var(--gold-hi);box-shadow:0 0 0 3px rgba(201,164,92,.25)}
-#jcode{text-transform:uppercase;letter-spacing:.35em;font-weight:700;font-size:1.4rem;text-align:center}
+#jcode{font-family:var(--mono);text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-size:1.5rem;text-align:center}
 textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.85rem;resize:vertical}
 .btn{font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.9rem;border:1px solid var(--gold-hi);border-radius:999px;padding:.8rem 1.4rem;
   background:var(--goldgrad);color:#22123a;cursor:pointer;box-shadow:inset 0 1px 0 #fff6,0 3px 10px #0006;transition:transform .08s,filter .15s}
@@ -178,6 +179,18 @@ input[type=range]{width:100%;accent-color:var(--gold);padding:0;border:0;backgro
 .avcredit{font-size:.65rem;color:var(--muted);opacity:.8}.avcredit a{color:inherit}
 td.tdn .av{vertical-align:middle}
 @media (max-width:480px){.av.big{width:5.5rem;height:5.5rem}}
+.host.hq{height:calc(100vh - 88px);min-height:0;overflow:hidden;gap:1rem;padding-top:1rem;padding-bottom:1.5rem}
+.host.hq>*{flex:none}
+.host.hq .qimgwrap{flex:1 1 0;min-height:60px;display:flex;justify-content:center}
+.host.hq .qimg{max-height:100%;max-width:100%;height:auto;width:auto;object-fit:contain}
+.host.hq .ans{min-height:4.2rem}
+.hqfoot{margin-top:auto;display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:1rem}
+.hqfoot #hskip{grid-column:3;justify-self:end}
+.avbar{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.avb{opacity:.28;filter:grayscale(.6);transition:opacity .35s,filter .35s,transform .35s}
+.avb .av{width:3rem;height:3rem}
+.avb.done{opacity:1;filter:none;transform:translateY(-4px)}
+.avini{display:inline-grid;place-items:center;font-weight:700;color:var(--gold-hi)}
 .thumb{max-height:70px;max-width:120px;border-radius:6px;margin:.25rem 0;border:1px solid var(--line)}
 .status{position:fixed;bottom:46px;right:.8rem;font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;z-index:5;letter-spacing:.08em;text-transform:uppercase}
 .dot{width:9px;height:9px;border-radius:50%;background:#6fd39a;box-shadow:0 0 6px #6fd39a}.dot.off{background:#e57062;box-shadow:0 0 6px #e57062}
@@ -186,7 +199,7 @@ td.tdn .av{vertical-align:middle}
 .host{flex:1;display:flex;flex-direction:column;padding:1.5rem 3.6rem;gap:1.25rem;max-width:1400px;margin:0 auto;width:100%}
 .joinbar{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.5rem 2.2rem;flex-wrap:wrap}
 .joinbar .muted{text-transform:uppercase;letter-spacing:.15em;font-size:.8rem}
-.code{font-size:clamp(3rem,8vw,6rem);font-weight:700;letter-spacing:.14em;line-height:1.1;
+.code{font-family:var(--mono);font-size:clamp(3rem,8vw,6rem);font-weight:700;letter-spacing:.08em;line-height:1.1;
   background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .url{font-size:1.3rem;font-weight:600;word-break:break-all}
 .qr img{width:210px;height:210px;background:var(--cream);border-radius:10px;padding:8px;image-rendering:pixelated;display:block;
@@ -538,7 +551,12 @@ function hostMsg(m){
     if (answeredCount() >= H.players.size) endQuestion();
   }
 }
-function updateAnswered(){ const el = $('#hans'); if (el) el.textContent = t('answersCount', answeredCount(), H.players.size); }
+function updateAnswered(){
+  const el = $('#hans'); if (el) el.textContent = t('answersCount', answeredCount(), H.players.size);
+  // Avatarleiste: halb durchsichtig, voll sichtbar sobald geantwortet
+  const bar = $('#avbar'); if (!bar) return;
+  bar.innerHTML = [...H.players.values()].map(p => `<span class="avb ${p.ans[H.qi] ? 'done' : ''}" title="${esc(p.name)}">${p.av ? avImg(p.av) : `<span class="av avini">${esc(p.name.slice(0, 1).toUpperCase())}</span>`}</span>`).join('');
+}
 
 function hostLobby(){
   const url = baseUrl() + '?join=' + H.code;
@@ -565,13 +583,13 @@ function startQuestion(i){
   const Q = cur();
   H.qStart = Date.now(); H.qEnd = H.qStart + Q.time * 1000;
   hpub(questionMsg());
-  app.innerHTML = `${statusBadge()}<div class="host">
+  app.innerHTML = `${statusBadge()}<div class="host hq">
     <div class="qtop"><span>${t('qOf', i + 1, H.quiz.questions.length)}</span><span id="hans"></span></div>
     <div class="qtext">${esc(Q.q)}</div>
-    ${Q.img ? `<img class="qimg" src="${esc(Q.img)}" alt="">` : ''}
+    ${Q.img ? `<div class="qimgwrap"><img class="qimg" src="${esc(Q.img)}" alt=""></div>` : ''}
     <div class="timerwrap"><div class="timer" id="htime">${Q.time}</div><div class="bar"><div id="hbar"></div></div></div>
     <div class="answers">${Q.answers.map((a, k) => `<div class="ans ${COLORS[k]}"><span class="shape">${SHAPES[k]}</span><span>${esc(a)}</span></div>`).join('')}</div>
-    <div class="controls"><button class="btn ghost" id="hskip">${t('revealNow')}</button></div>
+    <div class="hqfoot"><div class="avbar" id="avbar"></div><button class="btn ghost" id="hskip">${t('revealNow')}</button></div>
   </div>`;
   updateAnswered();
   $('#hskip').onclick = endQuestion;
