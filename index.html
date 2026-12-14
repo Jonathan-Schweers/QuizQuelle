@@ -11,8 +11,8 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 :root{
-  --bg:#190e2c;--bg2:#143a36;--panel1:#245850;--panel2:#173d38;--gold:#c9a45c;--gold-hi:#f0dca0;--gold-lo:#8a6a2f;
-  --cream:#efe6cf;--muted:#a9c2b6;--line:rgba(201,164,92,.5);
+  --bg:#190e2c;--bg2:#24153f;--panel1:#3b2566;--panel2:#261640;--gold:#c9a45c;--gold-hi:#f0dca0;--gold-lo:#8a6a2f;
+  --cream:#efe6cf;--muted:#b9aed0;--line:rgba(201,164,92,.5);
   --ok:#3e7d58;--no:#a8433a;
   --deco:"Poiret One","Josefin Sans",system-ui,sans-serif;
   --sans:"Josefin Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -61,15 +61,15 @@ a{color:var(--gold-hi)}code{color:var(--gold-hi)}
   box-shadow:0 0 0 4px rgba(25,14,44,.9),0 0 0 5px var(--line),0 14px 34px #0008}
 .card{padding:1.4rem;display:flex;flex-direction:column;gap:.8rem}
 .card h2{align-self:flex-start;margin:-1.4rem 0 .2rem -.2rem;padding:.45rem 1.4rem .35rem;border-radius:0 0 12px 12px;
-  background:var(--goldgrad);color:#16332f;font-size:.95rem;letter-spacing:.18em;text-transform:uppercase}
+  background:var(--goldgrad);color:#22123a;font-size:.95rem;letter-spacing:.18em;text-transform:uppercase}
 
-input,textarea,select{font:inherit;padding:.8rem 1rem;border-radius:10px;border:1px solid var(--line);background:#0f2c29;color:var(--cream);width:100%}
-input::placeholder,textarea::placeholder{color:#7f9c91}
+input,textarea,select{font:inherit;padding:.8rem 1rem;border-radius:10px;border:1px solid var(--line);background:#140a24;color:var(--cream);width:100%}
+input::placeholder,textarea::placeholder{color:#8f80ad}
 input:focus,textarea:focus{outline:none;border-color:var(--gold-hi);box-shadow:0 0 0 3px rgba(201,164,92,.25)}
 #jcode{text-transform:uppercase;letter-spacing:.35em;font-weight:700;font-size:1.4rem;text-align:center}
 textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.85rem;resize:vertical}
 .btn{font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.9rem;border:1px solid var(--gold-hi);border-radius:999px;padding:.8rem 1.4rem;
-  background:var(--goldgrad);color:#16332f;cursor:pointer;box-shadow:inset 0 1px 0 #fff6,0 3px 10px #0006;transition:transform .08s,filter .15s}
+  background:var(--goldgrad);color:#22123a;cursor:pointer;box-shadow:inset 0 1px 0 #fff6,0 3px 10px #0006;transition:transform .08s,filter .15s}
 .btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:default}
 .btn.ghost{background:rgba(0,0,0,.25);color:var(--gold-hi);border-color:var(--line)}
 .btn.big{font-size:1.05rem;padding:1rem 1.6rem}
@@ -85,8 +85,93 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.85rem;re
 label.f{display:flex;flex-direction:column;gap:.3rem;font-size:.8rem;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
 label.f input,label.f select{text-transform:none;letter-spacing:normal;font-size:1rem}
 .chk{display:flex;align-items:center;gap:.6rem;color:var(--cream)}.chk input{width:auto;accent-color:var(--gold)}
-.explain{border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;background:rgba(12,37,35,.45);font-size:.92rem;line-height:1.45}
+.explain{border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;background:rgba(25,14,44,.45);font-size:.92rem;line-height:1.45}
 .explain strong{color:var(--gold-hi);letter-spacing:.06em}.explain p{margin:.4rem 0}.explain ol{margin:.3rem 0;padding-left:1.3rem}.explain li{margin:.2rem 0}.explain li::marker{color:var(--gold)}
+.lang{position:fixed;top:44px;right:3.2rem;z-index:25;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.25)}
+.lang button{font:inherit;font-size:.75rem;font-weight:700;letter-spacing:.12em;padding:.35rem .7rem;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.lang button.on{background:var(--goldgrad);color:#22123a}
+/* Quiz-Editor (Overlay) */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(12,6,24,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:clamp(.5rem,2.5vw,2.2rem)}
+.ed{width:min(1560px,100%);height:100%;display:flex;flex-direction:column;border:2px solid transparent;border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg,#2c1a4d,#1d1036) padding-box,var(--ring) border-box;box-shadow:0 0 0 5px rgba(25,14,44,.9),0 0 0 6px var(--line),0 30px 80px #000a}
+.edhead{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.9rem 1.2rem;border-bottom:1px solid var(--line);background:rgba(0,0,0,.18)}
+.edtitle{flex:1 1 260px;font-family:"Italiana",Georgia,serif;font-size:1.7rem;padding:.4rem .8rem;background:transparent;border-color:transparent;color:var(--gold-hi)}
+.edtitle:hover{border-color:var(--line)}
+.edtime{display:flex;align-items:center;gap:.4rem;color:var(--gold);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.edtime input{width:4.5rem;padding:.45rem .6rem}
+.edbtns{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.btn.sm{font-size:.75rem;padding:.55rem .9rem}
+.edx{font:inherit;background:transparent;border:1px solid var(--line);color:var(--gold-hi);width:2.3rem;height:2.3rem;border-radius:50%;cursor:pointer}
+.edx:hover{background:rgba(201,164,92,.15)}
+.edbody{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(340px,1fr) minmax(360px,1.25fr)}
+.edlist,.edform,.edprev{min-height:0;overflow:auto;padding:1rem 1.1rem}
+.edlist{border-right:1px solid var(--line);display:flex;flex-direction:column;gap:.6rem;background:rgba(0,0,0,.12)}
+.edlabel{color:var(--gold);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+#edItems{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+#edItems li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.6rem;padding:.55rem .7rem;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.04);cursor:pointer;user-select:none}
+#edItems li:hover{background:rgba(255,255,255,.08)}
+#edItems li.on{border-color:var(--gold);background:rgba(201,164,92,.12)}
+#edItems li.over{border-color:var(--gold-hi);border-style:dashed}
+#edItems .num{grid-row:span 2;font-family:var(--deco);font-size:1.4rem;color:var(--gold-hi);align-self:center;min-width:1.4ch;text-align:center}
+#edItems .lt{font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#edItems .meta{font-size:.72rem;color:var(--muted)}
+.warn{display:inline-grid;place-items:center;width:1.1rem;height:1.1rem;border-radius:50%;background:#e5484d;color:#fff;font-size:.7rem}
+.edform{display:flex;flex-direction:column;gap:.7rem;border-right:1px solid var(--line)}
+.edqhead{display:flex;align-items:center;justify-content:space-between}
+.edqhead h3{font-family:"Italiana",Georgia,serif;font-weight:400;font-size:1.6rem;color:var(--gold-hi)}
+.edqbtns{display:flex;gap:.35rem}
+.ib{font:inherit;min-width:2.1rem;height:2.1rem;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--cream);cursor:pointer;padding:0 .5rem}
+.ib:hover:not(:disabled){border-color:var(--gold)}.ib:disabled{opacity:.3;cursor:default}
+.ib.danger.armed{background:#a8433a;border-color:#e57062;font-size:.75rem}
+.edform textarea{min-height:80px;font-family:var(--sans);font-size:1.05rem;resize:vertical}
+.cnt{text-align:right;margin-top:-.5rem}.cnt.over{color:#ffb4a3}
+.edans{display:flex;flex-direction:column;gap:.45rem}
+.arow{display:flex;align-items:center;gap:.5rem}
+.arow input{flex:1;padding:.6rem .8rem}
+.sw{flex:none;width:2.3rem;height:2.3rem;border-radius:8px;display:grid;place-items:center;color:var(--hi);border:1px solid var(--rim)}
+.tick{font:inherit;flex:none;width:2.3rem;height:2.3rem;border-radius:50%;border:1px solid var(--line);background:transparent;color:transparent;cursor:pointer;font-weight:700}
+.tick:hover{color:var(--muted)}
+.tick.on{background:var(--ok);border-color:#9fe3b9;color:#fff}
+.edrow{align-items:center}.edrow>.btn{flex:0 0 auto}
+input[type=range]{width:100%;accent-color:var(--gold);padding:0;border:0;background:transparent}
+.edimg{display:flex;align-items:center;gap:.8rem}.edimg img{max-height:110px;max-width:60%;border-radius:8px;border:1px solid var(--gold)}
+.warns{display:flex;flex-direction:column;gap:.2rem;color:#ffb4a3;font-size:.85rem}
+.edprev{display:flex;flex-direction:column;gap:.7rem}
+.edprevbar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.4rem .9rem;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--goldgrad);color:#22123a}
+.edstagewrap{position:relative;flex:1;min-height:260px;border-radius:12px;overflow:hidden}
+.edstage{position:absolute;left:calc(50% - var(--sw,0px) / 2);top:calc(50% - var(--sh,0px) / 2);transform-origin:top left;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:14px;border:1px solid var(--line);pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 78% 8%,#2e1b4f 0%,transparent 70%),linear-gradient(160deg,#21123a,var(--bg) 60%,#110920)}
+.edstage.phone{border-radius:36px;border:3px solid var(--gold-lo)}
+.edstage .host,.edstage .player{padding-top:2rem;padding-bottom:2rem}
+@media (max-width:1050px){
+  .edbody{display:block;overflow:auto}
+  .edprev{min-height:520px}
+  .edlist,.edform,.edprev{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
+  #edItems{flex-direction:row;overflow-x:auto}#edItems li{min-width:160px}
+  .edstagewrap{min-height:420px}
+}
+/* Avatare */
+.avpick{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:center;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}
+.avprev{flex:none}
+.av{width:2rem;height:2rem;border-radius:50%;border:1px solid var(--gold);background:#2a1a46;object-fit:cover;flex:none;vertical-align:middle}
+.av.big{width:6.5rem;height:6.5rem;border-width:2px;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
+.av.huge{width:9rem;height:9rem;border-width:2px;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--line)}
+.av.sm{width:1.6rem;height:1.6rem;margin-right:.5rem}
+.av.pod-av{width:4.5rem;height:4.5rem;border-width:2px}
+.lbrow .av{width:2.6rem;height:2.6rem}
+.chip{display:inline-flex;align-items:center;gap:.5rem}.chip .av{margin-left:-.6rem}
+.avctl{flex:1;display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.avs{display:flex;flex-direction:column;gap:.15rem;font-size:.7rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+.avs input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:99px;background:var(--track);border:1px solid var(--line);padding:0;accent-color:auto}
+.avs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--cream);border:2px solid var(--gold-lo);box-shadow:0 1px 4px #0008;cursor:pointer}
+.avs input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cream);border:2px solid var(--gold-lo);cursor:pointer}
+.avg{flex-basis:100%}.avcredit{flex-basis:100%;font-size:.65rem;color:var(--muted);opacity:.8}.avcredit a{color:inherit}.avg button{flex:1;padding:.45rem .3rem}
+@media (max-width:480px){.av.big{width:5rem;height:5rem}}
+td.tdn .av{vertical-align:middle}
 .thumb{max-height:70px;max-width:120px;border-radius:6px;margin:.25rem 0;border:1px solid var(--line)}
 .status{position:fixed;bottom:46px;right:.8rem;font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;z-index:5;letter-spacing:.08em;text-transform:uppercase}
 .dot{width:9px;height:9px;border-radius:50%;background:#6fd39a;box-shadow:0 0 6px #6fd39a}.dot.off{background:#e57062;box-shadow:0 0 6px #e57062}
@@ -99,33 +184,33 @@ label.f input,label.f select{text-transform:none;letter-spacing:normal;font-size
   background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .url{font-size:1.3rem;font-weight:600;word-break:break-all}
 .qr img{width:210px;height:210px;background:var(--cream);border-radius:10px;padding:8px;image-rendering:pixelated;display:block;
-  border:2px solid var(--gold);box-shadow:0 0 0 4px #173d38,0 0 0 5px var(--line)}
+  border:2px solid var(--gold);box-shadow:0 0 0 4px #261640,0 0 0 5px var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:.6rem;align-content:flex-start;flex:1}
-.chip{background:#173d38;border:1px solid var(--line);padding:.5rem 1.1rem;border-radius:999px;font-weight:600;letter-spacing:.04em;animation:pop .3s}
+.chip{background:#261640;border:1px solid var(--line);padding:.5rem 1.1rem;border-radius:999px;font-weight:600;letter-spacing:.04em;animation:pop .3s}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
 .bigtitle{font-family:var(--deco);font-size:clamp(1.8rem,3.8vw,3rem);font-weight:400;text-align:center;letter-spacing:.06em;color:var(--gold-hi)}
 .qtop{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem}
-.qtext{font-size:clamp(1.4rem,3.3vw,2.7rem);text-align:center;color:#16332f;border-radius:14px;padding:1.1rem 1.6rem;font-weight:700;
-  background:linear-gradient(180deg,#f6efdc,#e8dcbc);border:2px solid var(--gold);box-shadow:0 0 0 4px #173d38,0 0 0 5px var(--line),0 10px 24px #0007}
-.qimg{max-height:32vh;max-width:100%;object-fit:contain;align-self:center;border-radius:10px;border:2px solid var(--gold);box-shadow:0 0 0 4px #173d38,0 0 0 5px var(--line)}
+.qtext{font-size:clamp(1.4rem,3.3vw,2.7rem);text-align:center;color:#22123a;border-radius:14px;padding:1.1rem 1.6rem;font-weight:700;
+  background:linear-gradient(180deg,#f6efdc,#e8dcbc);border:2px solid var(--gold);box-shadow:0 0 0 4px #261640,0 0 0 5px var(--line),0 10px 24px #0007}
+.qimg{max-height:32vh;max-width:100%;object-fit:contain;align-self:center;border-radius:10px;border:2px solid var(--gold);box-shadow:0 0 0 4px #261640,0 0 0 5px var(--line)}
 .timerwrap{display:flex;align-items:center;gap:1rem}
 .timer{font-size:1.9rem;font-weight:700;width:4.4rem;height:4.4rem;display:grid;place-items:center;flex:none;border-radius:50%;color:var(--gold-hi);
-  background:radial-gradient(circle,#1d4a44 58%,transparent 60%),var(--ring);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
-.bar{flex:1;height:10px;background:#0f2c29;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  background:radial-gradient(circle,#2e1b4f 58%,transparent 60%),var(--ring);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
+.bar{flex:1;height:10px;background:#140a24;border:1px solid var(--line);border-radius:99px;overflow:hidden}
 .bar>div{height:100%;background:var(--goldgrad);transition:width .2s linear;width:100%}
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .ans{border-radius:14px;padding:1rem 1.25rem;font-size:clamp(1.1rem,2.2vw,1.75rem);font-weight:700;display:flex;align-items:center;gap:1rem;min-height:5rem;
   color:var(--hi,#fff8e6);text-shadow:0 1px 2px rgba(0,0,0,.45);border:2px solid var(--rim,var(--gold));font-family:inherit;text-align:left;transition:opacity .3s;
-  box-shadow:inset 0 0 0 4px rgba(12,37,35,.35),inset 0 0 0 5px rgba(240,220,160,.35),0 6px 16px #0006;
+  box-shadow:inset 0 0 0 4px rgba(25,14,44,.35),inset 0 0 0 5px rgba(240,220,160,.35),0 6px 16px #0006;
   background-image:repeating-radial-gradient(circle at 100% 100%,transparent 0 16px,rgba(255,255,255,.06) 16px 17px),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.15))}
 .ans .shape{flex:none;width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;font-size:1em;color:var(--hi,var(--gold-hi));text-shadow:none;
   background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.12)}
 .ans .cnt{margin-left:auto;font-size:1.3em}
 .ans.dim{opacity:.3}.ans.ok{border-color:var(--gold-hi);box-shadow:0 0 0 3px var(--gold-hi),0 0 24px rgba(240,220,160,.5)}
-.red{--c:#04b8a6;--hi:#5ff3e3;--rim:var(--gold)}
-.blue{--c:#d65208;--hi:#ffc09a;--rim:#ff7d33}
-.yellow{--c:#561ca6;--hi:#b07bff;--rim:var(--gold)}
-.green{--c:#5c9a05;--hi:#c2ff3d;--rim:#8fd61f}
+.red{--c:#e5484d;--hi:#fff8e6;--rim:var(--gold)}
+.blue{--c:#2f7de1;--hi:#fff8e6;--rim:var(--gold)}
+.yellow{--c:#d99a0b;--hi:#fff8e6;--rim:var(--gold)}
+.green{--c:#2ea44f;--hi:#fff8e6;--rim:var(--gold)}
 .red,.blue,.yellow,.green{background-color:var(--c)}
 .controls{display:flex;justify-content:flex-end;gap:.75rem;flex-wrap:wrap}
 .lb{display:flex;flex-direction:column;gap:.9rem;max-width:820px;width:100%;margin:0 auto}
@@ -133,9 +218,9 @@ label.f input,label.f select{text-transform:none;letter-spacing:normal;font-size
 .lbrow .pos{width:2.2ch;font-family:var(--deco);font-size:1.5em;color:var(--gold-hi)}.lbrow .nm{flex:1;word-break:break-word}.lbrow .plus{color:#9fe3b9;font-size:1rem}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin-top:1rem}
 .pod{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:min(30%,220px)}
-.pod .blk{width:100%;border-radius:10px 10px 0 0;display:grid;place-items:center;font-family:var(--deco);font-size:3rem;color:#16332f;border:2px solid var(--gold-hi);border-bottom:0;
+.pod .blk{width:100%;border-radius:10px 10px 0 0;display:grid;place-items:center;font-family:var(--deco);font-size:3rem;color:#22123a;border:2px solid var(--gold-hi);border-bottom:0;
   background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 14px)}
-.p1 .blk{height:200px;background-color:#d2ad5e}.p2 .blk{height:150px;background-color:#b8c2bd}.p3 .blk{height:110px;background-color:#b27a46}
+.p1 .blk{height:200px;background-color:#d2ad5e}.p2 .blk{height:150px;background-color:#c6c1d0}.p3 .blk{height:110px;background-color:#b27a46}
 .pod .nm{font-weight:700;font-size:1.25rem;text-align:center;word-break:break-word}
 table.res{border-collapse:collapse;width:100%;max-width:820px;margin:0 auto}
 table.res td,table.res th{padding:.5rem .7rem;border-bottom:1px solid var(--line);text-align:left}
@@ -147,8 +232,8 @@ table.res th{color:var(--gold);text-transform:uppercase;letter-spacing:.12em;fon
 .player .answers{flex:1;align-content:stretch}
 .ptext{font-size:1.25rem;font-weight:700;text-align:center}
 .ptimer{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem}
-.result{border-radius:16px;padding:1.6rem;font-size:1.8rem;font-weight:700;width:100%;border:2px solid var(--gold);box-shadow:0 0 0 4px #173d38,0 0 0 5px var(--line)}
-.result.ok{background:var(--ok)}.result.no{background:var(--no)}.result.none{background:#24564e}
+.result{border-radius:16px;padding:1.6rem;font-size:1.8rem;font-weight:700;width:100%;border:2px solid var(--gold);box-shadow:0 0 0 4px #261640,0 0 0 5px var(--line)}
+.result.ok{background:var(--ok)}.result.no{background:var(--no)}.result.none{background:#3b2566}
 .bigicon{font-size:4rem;line-height:1}
 .pname{position:fixed;bottom:46px;left:.8rem;font-size:.8rem;color:var(--muted);letter-spacing:.08em}
 </style>
@@ -168,15 +253,103 @@ const NS = 'quizquelle-v1';                         // Topic-Präfix
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // ohne 0/O/1/I
 const COLORS = ['red','blue','yellow','green'];
 const SHAPES = ['▲','◆','●','■'];
-const DEMO = {
-  title: 'Demo-Quiz',
-  questions: [
-    { q: 'Wie viele Bundesländer hat Deutschland?', answers: ['14','15','16','17'], correct: 2, time: 20 },
-    { q: 'Welcher Planet ist der Sonne am nächsten?', answers: ['Venus','Merkur','Mars','Erde'], correct: 1, time: 15 },
-    { q: 'HTML ist eine Programmiersprache.', answers: ['Richtig','Falsch'], correct: 1, time: 10 },
-    { q: 'Welche dieser Zahlen sind Primzahlen?', answers: ['9','11','15','13'], correct: [1,3], time: 20 }
-  ]
+
+/* ====== Sprache / Language ====== */
+let LANG = (() => { try { const l = localStorage.getItem('ql_lang'); if (l === 'de' || l === 'en') return l; } catch(e){} return /^de/i.test(navigator.language || '') ? 'de' : 'en'; })();
+const I18N = {
+  de: {
+    app: 'QuizQuelle', logo: 'Quiz<span>Quelle</span>',
+    join: 'Mitspielen', roomCode: 'Raum-Code', yourName: 'Dein Name', joinBtn: 'Beitreten',
+    host: 'Quiz hosten', aiBtn: '✦ Quiz mit KI erstellen', pickFile: 'Quiz-Datei (.json) wählen',
+    pastePh: 'oder JSON hier einfügen: {"title":"…","questions":[…]}', loadJson: 'JSON laden', demo: 'Demo-Quiz',
+    badCode: 'Der Code hat 6 Zeichen und beginnt mit einer Ziffer.', noName: 'Bitte gib einen Namen ein.', error: 'Fehler: ',
+    nQuestions: n => `${n} Fragen`, openLobby: 'Lobby öffnen', makeLink: 'Host-Link für dieses Quiz erzeugen', otherQuiz: 'Anderes Quiz',
+    linkHint: 'Mit diesem Link öffnest du genau dieses Quiz später wieder – das Quiz steckt im Link selbst.', copied: 'Kopiert ✓',
+    connecting: 'Verbinde mit dem Server…', noConn: 'Keine Verbindung',
+    noConnText: 'Keiner der Quiz-Server war erreichbar. Prüfe die Internetverbindung oder ob ein Firmen-/Schulnetz WebSockets blockiert.', retry: 'Nochmal',
+    player: 'Spieler', answersCount: (a, b) => `${a} / ${b} Antworten`, open: 'Öffne', enterCode: 'und gib den Code ein',
+    inLobby: n => `${n} Spieler in der Lobby`, copyJoin: 'Beitritts-Link kopieren', waitPlayers: 'Warte auf Spieler…', start: 'Quiz starten ▶',
+    qOf: (a, b) => `Frage ${a} / ${b}`, revealNow: 'Jetzt auflösen', leaderboard: 'Rangliste', toBoard: 'Rangliste ▶',
+    final: 'Endergebnis 🏆', next: 'Nächste Frage ▶', thName: 'Name', thCorrect: 'Richtig', thPoints: 'Punkte', thRank: 'Platz',
+    csv: 'Ergebnisse als CSV', csvFile: 'Ergebnisse', newGame: 'Neues Spiel',
+    noServer: 'Keine Verbindung zum Quiz-Server. Internet prüfen und nochmal versuchen.',
+    noHost: 'Noch keine Antwort vom Host … stimmt der Code? Ist die Host-Seite noch offen?', joining: c => `Trete Raum ${c} bei…`,
+    youreIn: n => `Du bist drin, ${n}!`, soon: 'gleich geht\'s los.', sent: 'Antwort gesendet', waitReveal: 'Warte auf die Auflösung…',
+    notYet: 'Du warst bei dieser Frage noch nicht dabei', right: 'Richtig!', plus: p => `+${p} Punkte`, wrong: 'Leider falsch', noAnswer: 'Keine Antwort',
+    correctWas: 'Richtig war:', ptsRank: (s, r, n) => `${s} Punkte · Platz ${r} von ${n}`, rankOf: (r, n) => `Platz ${r} von ${n}`, pts: s => `${s} Punkte`, ended: 'Quiz beendet',
+    linkFail: 'Quiz aus dem Link konnte nicht geladen werden: ', searchImg: n => `Suche ${n} Bilder…`,
+    eNoQ: 'Das Quiz braucht ein Array "questions".', eMin2: i => `Frage ${i}: mindestens 2 Antworten nötig.`, eCorrect: i => `Frage ${i}: "correct" fehlt oder ist ungültig (Index ab 0).`,
+    eJson: 'Keine gültige JSON-Antwort gefunden.', timeout: 'Zeitüberschreitung',
+    genTitle: 'Quiz mit KI erstellen', topic: 'Thema', topicPh: 'z. B. Hauptstädte Europas, Photosynthese, 80er-Musik', count: 'Fragen', secs: 'Sekunden pro Frage',
+    diff: 'Schwierigkeit', diffs: ['leicht', 'mittel', 'schwer', 'gemischt'], qlang: 'Sprache', defLang: 'Deutsch', images: 'Passende Bilder von Wikipedia',
+    extra: 'Weitere Wünsche (optional)', extraPh: 'z. B. für 10-Jährige, mit Fun Facts',
+    keyHead: 'Kostenloser Gemini-Schlüssel', keyIntro: 'Das Quiz schreibt Googles KI Gemini. Dafür brauchst du einmalig einen kostenlosen API-Schlüssel:',
+    keyStep1: a => `Öffne ${a} und melde dich mit deinem Google-Konto an.`, keyStep2: 'Klicke auf „API-Schlüssel erstellen“ (englisch: „Create API key“).',
+    keyStep3: 'Kopiere den Schlüssel (er beginnt mit „AIza…“) und füge ihn unten ein.',
+    keyNote: 'Der Schlüssel bleibt nur in diesem Browser gespeichert und wird nur an Google geschickt. Die kostenlose Stufe hat ein Tageslimit. Google darf Eingaben aus der kostenlosen Stufe zur Verbesserung seiner Produkte verwenden, gib also keine vertraulichen Inhalte ein.',
+    keyLabel: 'Gemini-API-Schlüssel', keySaved: 'Schlüssel gespeichert', del: 'löschen', create: 'Quiz erstellen', back: '← Zurück',
+    needTopic: 'Bitte ein Thema eingeben.', needKey: 'Bitte zuerst deinen Gemini-Schlüssel einfügen (Anleitung oben).', writing: 'Gemini schreibt das Quiz…',
+    quota: 'Das kostenlose Kontingent ist gerade ausgeschöpft. Bitte in ein paar Minuten erneut versuchen.', badKey: 'Schlüssel ungültig', noModel: 'Kein passendes Gemini-Modell gefunden.',
+    connected: 'verbunden', reconnecting: 'verbinde neu…',
+    demoQuiz: { title: 'Demo-Quiz', questions: [
+      { q: 'Wie viele Bundesländer hat Deutschland?', answers: ['14','15','16','17'], correct: 2, time: 20 },
+      { q: 'Welcher Planet ist der Sonne am nächsten?', answers: ['Venus','Merkur','Mars','Erde'], correct: 1, time: 15 },
+      { q: 'HTML ist eine Programmiersprache.', answers: ['Richtig','Falsch'], correct: 1, time: 10 },
+      { q: 'Welche dieser Zahlen sind Primzahlen?', answers: ['9','11','15','13'], correct: [1,3], time: 20 } ] }
+  },
+  en: {
+    app: 'QuizQuarry', logo: 'Quiz<span>Quarry</span>',
+    join: 'Join a game', roomCode: 'Room code', yourName: 'Your name', joinBtn: 'Join',
+    host: 'Host a quiz', aiBtn: '✦ Create quiz with AI', pickFile: 'Choose quiz file (.json)',
+    pastePh: 'or paste JSON here: {"title":"…","questions":[…]}', loadJson: 'Load JSON', demo: 'Demo quiz',
+    badCode: 'The code has 6 characters and starts with a digit.', noName: 'Please enter a name.', error: 'Error: ',
+    nQuestions: n => `${n} questions`, openLobby: 'Open lobby', makeLink: 'Create host link for this quiz', otherQuiz: 'Other quiz',
+    linkHint: 'This link reopens exactly this quiz later – the quiz is stored inside the link itself.', copied: 'Copied ✓',
+    connecting: 'Connecting to server…', noConn: 'No connection',
+    noConnText: 'None of the quiz servers could be reached. Check your internet connection or whether a company/school network blocks WebSockets.', retry: 'Try again',
+    player: 'Player', answersCount: (a, b) => `${a} / ${b} answers`, open: 'Open', enterCode: 'and enter the code',
+    inLobby: n => `${n} ${n === 1 ? 'player' : 'players'} in the lobby`, copyJoin: 'Copy join link', waitPlayers: 'Waiting for players…', start: 'Start quiz ▶',
+    qOf: (a, b) => `Question ${a} / ${b}`, revealNow: 'Reveal now', leaderboard: 'Leaderboard', toBoard: 'Leaderboard ▶',
+    final: 'Final results 🏆', next: 'Next question ▶', thName: 'Name', thCorrect: 'Correct', thPoints: 'Points', thRank: 'Rank',
+    csv: 'Results as CSV', csvFile: 'results', newGame: 'New game',
+    noServer: 'Could not reach the quiz server. Check your internet and try again.',
+    noHost: 'No answer from the host yet … is the code right? Is the host page still open?', joining: c => `Joining room ${c}…`,
+    youreIn: n => `You're in, ${n}!`, soon: 'starting soon.', sent: 'Answer sent', waitReveal: 'Waiting for the reveal…',
+    notYet: 'You had not joined yet for this question', right: 'Correct!', plus: p => `+${p} points`, wrong: 'Wrong', noAnswer: 'No answer',
+    correctWas: 'Correct answer:', ptsRank: (s, r, n) => `${s} points · rank ${r} of ${n}`, rankOf: (r, n) => `Rank ${r} of ${n}`, pts: s => `${s} points`, ended: 'Quiz finished',
+    linkFail: 'Could not load the quiz from the link: ', searchImg: n => `Finding ${n} images…`,
+    eNoQ: 'The quiz needs a "questions" array.', eMin2: i => `Question ${i}: at least 2 answers needed.`, eCorrect: i => `Question ${i}: "correct" missing or invalid (index starts at 0).`,
+    eJson: 'No valid JSON answer found.', timeout: 'Timeout',
+    genTitle: 'Create quiz with AI', topic: 'Topic', topicPh: 'e.g. European capitals, photosynthesis, 80s music', count: 'Questions', secs: 'Seconds per question',
+    diff: 'Difficulty', diffs: ['easy', 'medium', 'hard', 'mixed'], qlang: 'Language', defLang: 'English', images: 'Matching images from Wikipedia',
+    extra: 'Other wishes (optional)', extraPh: 'e.g. for 10-year-olds, with fun facts',
+    keyHead: 'Free Gemini key', keyIntro: "The quiz is written by Google's AI Gemini. You need a free API key once:",
+    keyStep1: a => `Open ${a} and sign in with your Google account.`, keyStep2: 'Click “Create API key”.',
+    keyStep3: 'Copy the key (it starts with “AIza…”) and paste it below.',
+    keyNote: 'The key is only stored in this browser and only sent to Google. The free tier has a daily limit. Google may use inputs from the free tier to improve its products, so don’t enter anything confidential.',
+    keyLabel: 'Gemini API key', keySaved: 'Key saved', del: 'delete', create: 'Create quiz', back: '← Back',
+    needTopic: 'Please enter a topic.', needKey: 'Please paste your Gemini key first (see instructions above).', writing: 'Gemini is writing the quiz…',
+    quota: 'The free quota is used up right now. Please try again in a few minutes.', badKey: 'Invalid key', noModel: 'No suitable Gemini model found.',
+    connected: 'connected', reconnecting: 'reconnecting…',
+    demoQuiz: { title: 'Demo quiz', questions: [
+      { q: 'How many states does the USA have?', answers: ['48','50','51','52'], correct: 1, time: 20 },
+      { q: 'Which planet is closest to the sun?', answers: ['Venus','Mercury','Mars','Earth'], correct: 1, time: 15 },
+      { q: 'HTML is a programming language.', answers: ['True','False'], correct: 1, time: 10 },
+      { q: 'Which of these numbers are prime?', answers: ['9','11','15','13'], correct: [1,3], time: 20 } ] }
+  }
 };
+const t = (k, ...a) => { const v = I18N[LANG][k] ?? I18N.de[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
+let rerender = null;
+let AVATAR = null; // wird nach dem Laden der Avatar-Funktionen gesetzt
+function langSwitch(){ return `<div class="lang">${['de','en'].map(l => `<button data-l="${l}" class="${l === LANG ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>`; }
+function applyLang(){ document.documentElement.lang = LANG; document.title = t('app'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.lang button'); if (!b) return;
+  LANG = b.dataset.l; try { localStorage.setItem('ql_lang', LANG); } catch(err){}
+  applyLang(); if (rerender) rerender(); if ($('#editor')) renderEditor();
+});
+applyLang();
+
 
 /* ====== Helfer ====== */
 const app = document.getElementById('app');
@@ -189,7 +362,7 @@ const store = {
 };
 const topic = (code, side) => `${NS}/${code}/${side}`;
 const baseUrl = () => location.origin + location.pathname;
-const spinner = t => `<div class="center"><div class="spinner"></div><p>${esc(t)}</p></div>`;
+const spinner = msg => `<div class="center"><div class="spinner"></div><p>${esc(msg)}</p></div>`;
 let tick = null;
 function setTick(fn, ms = 200){ clearInterval(tick); tick = fn ? setInterval(fn, ms) : null; if (fn) fn(); }
 
@@ -206,15 +379,15 @@ async function decodeQuiz(s){
 }
 
 function normalizeQuiz(q){
-  if (!q || !Array.isArray(q.questions) || !q.questions.length) throw new Error('Das Quiz braucht ein Array "questions".');
+  if (!q || !Array.isArray(q.questions) || !q.questions.length) throw new Error(t('eNoQ'));
   return {
     title: String(q.title || 'Quiz'),
     questions: q.questions.map((x, i) => {
       const answers = (x.answers || []).map(String).slice(0, 4);
-      if (answers.length < 2) throw new Error(`Frage ${i+1}: mindestens 2 Antworten nötig.`);
+      if (answers.length < 2) throw new Error(t('eMin2', i+1));
       let c = Array.isArray(x.correct) ? x.correct : [x.correct];
       c = c.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < answers.length);
-      if (!c.length) throw new Error(`Frage ${i+1}: "correct" fehlt oder ist ungültig (Index ab 0).`);
+      if (!c.length) throw new Error(t('eCorrect', i+1));
       return {
         q: String(x.q || x.question || ''),
         answers, correct: c,
@@ -230,86 +403,92 @@ function connectBroker(i){
   return new Promise((res, rej) => {
     if (typeof mqtt === 'undefined') return rej(new Error('MQTT-Bibliothek nicht geladen'));
     const c = mqtt.connect(BROKERS[i], { clientId: 'ql_' + rnd(12), clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30 });
-    const t = setTimeout(() => { try { c.end(true); } catch(e){} rej(new Error('Zeitüberschreitung')); }, 9000);
-    c.once('connect', () => { clearTimeout(t); res(c); });
+    const tm = setTimeout(() => { try { c.end(true); } catch(e){} rej(new Error(t('timeout'))); }, 9000);
+    c.once('connect', () => { clearTimeout(tm); res(c); });
   });
 }
-function statusBadge(){ return `<div class="status"><span class="dot" id="dot"></span><span id="dotlbl">verbunden</span></div>`; }
-function setConn(ok){ const d=$('#dot'), l=$('#dotlbl'); if(d) d.classList.toggle('off', !ok); if(l) l.textContent = ok ? 'verbunden' : 'verbinde neu…'; }
+function statusBadge(){ return `<div class="status"><span class="dot" id="dot"></span><span id="dotlbl">${t('connected')}</span></div>`; }
+function setConn(ok){ const d=$('#dot'), l=$('#dotlbl'); if(d) d.classList.toggle('off', !ok); if(l) l.textContent = ok ? t('connected') : t('reconnecting'); }
 
 /* ====== Startseite ====== */
 function renderHome(prefCode = '', msg = ''){
-  setTick(null);
-  app.innerHTML = `<div class="home">
-    <h1 class="logo">Quiz<span>Quelle</span></h1>
+  setTick(null); rerender = () => renderHome(prefCode, msg);
+  app.innerHTML = `${langSwitch()}<div class="home">
+    <h1 class="logo">${t('logo')}</h1>
     <div class="cards">
-      <section class="card"><h2>Mitspielen</h2>
-        <input id="jcode" placeholder="Raum-Code" maxlength="6" value="${esc(prefCode)}" autocomplete="off" autocapitalize="characters">
-        <input id="jname" placeholder="Dein Name" maxlength="20" value="${esc(store.get('ql_name') || '')}" autocomplete="nickname">
-        <button id="jbtn" class="btn big">Beitreten</button>
+      <section class="card"><h2>${t('join')}</h2>
+        <input id="jcode" placeholder="${t('roomCode')}" maxlength="6" value="${esc(prefCode)}" autocomplete="off" autocapitalize="characters">
+        <input id="jname" placeholder="${t('yourName')}" maxlength="20" value="${esc(store.get('ql_name') || '')}" autocomplete="nickname">
+        ${avPickerHtml(AVATAR)}
+        <button id="jbtn" class="btn big">${t('joinBtn')}</button>
         <p id="jerr" class="err">${esc(msg)}</p>
       </section>
-      ${prefCode ? '' : `<section class="card"><h2>Quiz hosten</h2>
-        <button id="qai" class="btn big">✦ Quiz mit KI erstellen</button>
-        <label class="file">Quiz-Datei (.json) wählen<input type="file" id="qfile" accept=".json,application/json" hidden></label>
-        <textarea id="qtext" placeholder='oder JSON hier einfügen: {"title":"…","questions":[…]}'></textarea>
-        <div class="row"><button id="qload" class="btn ghost">JSON laden</button><button id="qdemo" class="btn ghost">Demo-Quiz</button></div>
+      ${prefCode ? '' : `<section class="card"><h2>${t('host')}</h2>
+        <button id="qai" class="btn big">${t('aiBtn')}</button>
+        <button id="qedit" class="btn ghost big">${t('editorBtn')}</button>
+        <label class="file">${t('pickFile')}<input type="file" id="qfile" accept=".json,application/json" hidden></label>
+        <textarea id="qtext" placeholder="${esc(t('pastePh'))}"></textarea>
+        <div class="row"><button id="qload" class="btn ghost">${t('loadJson')}</button><button id="qdemo" class="btn ghost">${t('demo')}</button></div>
         <p id="qerr" class="err"></p>
       </section>`}
     </div></div>`;
   const doJoin = () => {
     const code = $('#jcode').value.trim().toUpperCase(), name = $('#jname').value.trim();
-    if (!/^[0-9][A-Z2-9]{5}$/.test(code) || +code[0] >= BROKERS.length) return $('#jerr').textContent = 'Der Code hat 6 Zeichen und beginnt mit einer Ziffer.';
-    if (!name) return $('#jerr').textContent = 'Bitte gib einen Namen ein.';
+    if (!/^[0-9][A-Z2-9]{5}$/.test(code) || +code[0] >= BROKERS.length) return $('#jerr').textContent = t('badCode');
+    if (!name) return $('#jerr').textContent = t('noName');
     joinGame(code, name);
   };
   $('#jbtn').onclick = doJoin;
+  bindAvPicker(AVATAR);
   $('#jname').onkeydown = $('#jcode').onkeydown = e => { if (e.key === 'Enter') doJoin(); };
   (prefCode ? $('#jname') : $('#jcode')).focus();
   if (prefCode) return;
-  const load = txt => { try { prepareQuiz(normalizeQuiz(parseJsonLoose(txt))); } catch(e){ $('#qerr').textContent = 'Fehler: ' + e.message; } };
+  const load = txt => { try { prepareQuiz(normalizeQuiz(parseJsonLoose(txt)), true); } catch(e){ $('#qerr').textContent = t('error') + e.message; } };
   $('#qload').onclick = () => load($('#qtext').value);
-  $('#qdemo').onclick = () => renderHostSetup(normalizeQuiz(DEMO));
+  $('#qdemo').onclick = () => renderHostSetup(normalizeQuiz(t('demoQuiz')));
   $('#qai').onclick = () => renderGenerator();
+  $('#qedit').onclick = () => openEditor();
   $('#qfile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(load); };
 }
 
 /* ====== Host ====== */
 function renderHostSetup(quiz){
-  setTick(null);
-  app.innerHTML = `<div class="home">
-    <h1 class="logo">Quiz<span>Quelle</span></h1>
+  setTick(null); rerender = () => renderHostSetup(quiz);
+  app.innerHTML = `${langSwitch()}<div class="home">
+    <h1 class="logo">${t('logo')}</h1>
     <section class="card">
       <h2>${esc(quiz.title)}</h2>
-      <p class="muted">${quiz.questions.length} Fragen</p>
+      <p class="muted">${t('nQuestions', quiz.questions.length)}</p>
       <ol class="qlist">${quiz.questions.map(q => `<li>${esc(q.q)}${q.img ? `<br><img class="thumb" src="${esc(q.img)}" alt="" loading="lazy">` : ''}</li>`).join('')}</ol>
-      <button id="hstart" class="btn big">Lobby öffnen</button>
-      <div class="row"><button id="hlink" class="btn ghost">Host-Link für dieses Quiz erzeugen</button><button id="hback" class="btn ghost">Anderes Quiz</button></div>
+      <button id="hstart" class="btn big">${t('openLobby')}</button>
+      <button id="hedit" class="btn ghost">${t('edit')}</button>
+      <div class="row"><button id="hlink" class="btn ghost">${t('makeLink')}</button><button id="hback" class="btn ghost">${t('otherQuiz')}</button></div>
       <input id="hlinkout" readonly hidden>
-      <p class="muted small" id="hlinkhint" hidden>Mit diesem Link öffnest du genau dieses Quiz später wieder – das Quiz steckt im Link selbst.</p>
+      <p class="muted small" id="hlinkhint" hidden>${t('linkHint')}</p>
     </section></div>`;
   $('#hstart').onclick = () => startHosting(quiz);
+  $('#hedit').onclick = () => openEditor(quiz);
   $('#hback').onclick = () => { history.replaceState(null, '', baseUrl()); renderHome(); };
   $('#hlink').onclick = async () => {
     const link = baseUrl() + '#quiz=' + await encodeQuiz(quiz);
     const o = $('#hlinkout'); o.hidden = false; o.value = link; o.select(); $('#hlinkhint').hidden = false;
-    try { await navigator.clipboard.writeText(link); $('#hlink').textContent = 'Kopiert ✓'; } catch(e){}
+    try { await navigator.clipboard.writeText(link); $('#hlink').textContent = t('copied'); } catch(e){}
   };
 }
 
 let H = null;
 async function startHosting(quiz){
-  app.innerHTML = spinner('Verbinde mit dem Server…');
+  rerender = null; app.innerHTML = spinner(t('connecting'));
   let client = null, bi;
   for (bi = 0; bi < BROKERS.length; bi++) { try { client = await connectBroker(bi); break; } catch(e){} }
   if (!client) {
-    app.innerHTML = `<div class="center"><h2>Keine Verbindung</h2><p class="muted">Keiner der Quiz-Server war erreichbar. Prüfe die Internetverbindung oder ob ein Firmen-/Schulnetz WebSockets blockiert.</p><button class="btn" onclick="location.reload()">Nochmal</button></div>`;
+    app.innerHTML = `<div class="center"><h2>${t('noConn')}</h2><p class="muted">${t('noConnText')}</p><button class="btn" onclick="location.reload()">${t('retry')}</button></div>`;
     return;
   }
   const code = bi + rnd(5);
   H = { quiz, code, client, players: new Map(), qi: -1, phase: 'lobby', qStart: 0, qEnd: 0, timer: null, last: null };
   client.subscribe(topic(code, 'p'), { qos: 1 });
-  client.on('message', (t, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch(e){ return; } hostMsg(m); });
+  client.on('message', (tp, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch(e){ return; } hostMsg(m); });
   client.on('offline', () => setConn(false));
   client.on('reconnect', () => setConn(false));
   client.on('connect', () => { setConn(true); if (H.last) hpub(H.last); });
@@ -336,10 +515,11 @@ function hostMsg(m){
   if (m.t === 'join') {
     let p = H.players.get(id);
     if (!p) {
-      const name = uniqueName(String(m.name || '').trim().slice(0, 20) || 'Spieler');
+      const name = uniqueName(String(m.name || '').trim().slice(0, 20) || t('player'));
       p = { id, name, score: 0, correct: 0, last: 0, ans: {} };
       H.players.set(id, p);
     }
+    if (m.av) p.av = avatarUrl(m.av, String(m.name || p.name).trim().slice(0, 20));
     hpub({ t: 'ack', id, name: p.name }, false);
     if (H.phase === 'lobby') { hpub(lobbyMsg()); hostLobby(); }
     else if (H.phase === 'question') { hpub(questionMsg()); updateAnswered(); }
@@ -352,7 +532,7 @@ function hostMsg(m){
     if (answeredCount() >= H.players.size) endQuestion();
   }
 }
-function updateAnswered(){ const el = $('#hans'); if (el) el.textContent = `${answeredCount()} / ${H.players.size} Antworten`; }
+function updateAnswered(){ const el = $('#hans'); if (el) el.textContent = t('answersCount', answeredCount(), H.players.size); }
 
 function hostLobby(){
   const url = baseUrl() + '?join=' + H.code;
@@ -361,17 +541,17 @@ function hostLobby(){
   const n = H.players.size;
   app.innerHTML = `${statusBadge()}<div class="host">
     <header class="joinbar">
-      <div><div class="muted">Öffne</div><div class="url">${esc(baseUrl().replace(/^https?:\/\//, ''))}</div>
-      <div class="muted" style="margin-top:.6rem">und gib den Code ein</div><div class="code">${H.code}</div></div>
+      <div><div class="muted">${t('open')}</div><div class="url">${esc(baseUrl().replace(/^https?:\/\//, ''))}</div>
+      <div class="muted" style="margin-top:.6rem">${t('enterCode')}</div><div class="code">${H.code}</div></div>
       <div class="qr">${qrImg}</div>
     </header>
     <h2 class="bigtitle">${esc(H.quiz.title)}</h2>
-    <div class="qtop"><span>${n} ${n === 1 ? 'Spieler' : 'Spieler'} in der Lobby</span><button class="btn ghost" id="hcopy">Beitritts-Link kopieren</button></div>
-    <div class="chips">${[...H.players.values()].map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<span class="muted">Warte auf Spieler…</span>'}</div>
-    <div class="controls"><button class="btn big" id="hgo" ${n ? '' : 'disabled'}>Quiz starten ▶</button></div>
+    <div class="qtop"><span>${t('inLobby', n)}</span><button class="btn ghost" id="hcopy">${t('copyJoin')}</button></div>
+    <div class="chips">${[...H.players.values()].map(p => `<span class="chip">${avImg(p.av)}${esc(p.name)}</span>`).join('') || `<span class="muted">${t('waitPlayers')}</span>`}</div>
+    <div class="controls"><button class="btn big" id="hgo" ${n ? '' : 'disabled'}>${t('start')}</button></div>
   </div>`;
   $('#hgo').onclick = () => startQuestion(0);
-  $('#hcopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#hcopy').textContent = 'Kopiert ✓'; } catch(e){ $('#hcopy').textContent = url; } };
+  $('#hcopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#hcopy').textContent = t('copied'); } catch(e){ $('#hcopy').textContent = url; } };
 }
 
 function startQuestion(i){
@@ -380,19 +560,19 @@ function startQuestion(i){
   H.qStart = Date.now(); H.qEnd = H.qStart + Q.time * 1000;
   hpub(questionMsg());
   app.innerHTML = `${statusBadge()}<div class="host">
-    <div class="qtop"><span>Frage ${i + 1} / ${H.quiz.questions.length}</span><span id="hans"></span></div>
+    <div class="qtop"><span>${t('qOf', i + 1, H.quiz.questions.length)}</span><span id="hans"></span></div>
     <div class="qtext">${esc(Q.q)}</div>
     ${Q.img ? `<img class="qimg" src="${esc(Q.img)}" alt="">` : ''}
     <div class="timerwrap"><div class="timer" id="htime">${Q.time}</div><div class="bar"><div id="hbar"></div></div></div>
     <div class="answers">${Q.answers.map((a, k) => `<div class="ans ${COLORS[k]}"><span class="shape">${SHAPES[k]}</span><span>${esc(a)}</span></div>`).join('')}</div>
-    <div class="controls"><button class="btn ghost" id="hskip">Jetzt auflösen</button></div>
+    <div class="controls"><button class="btn ghost" id="hskip">${t('revealNow')}</button></div>
   </div>`;
   updateAnswered();
   $('#hskip').onclick = endQuestion;
   setTick(() => {
     const left = (H.qEnd - Date.now()) / 1000;
-    const t = $('#htime'), b = $('#hbar');
-    if (t) t.textContent = Math.max(0, Math.ceil(left));
+    const te = $('#htime'), b = $('#hbar');
+    if (te) te.textContent = Math.max(0, Math.ceil(left));
     if (b) b.style.width = Math.max(0, left / Q.time * 100) + '%';
     if (left <= 0) endQuestion();
   });
@@ -414,11 +594,11 @@ function endQuestion(){
   ranked().forEach((p, i) => res[p.id].r = i + 1);
   hpub({ t: 'r', qi: H.qi, n: H.quiz.questions.length, correct: Q.correct, answers: Q.answers, res, total: H.players.size });
   app.innerHTML = `${statusBadge()}<div class="host">
-    <div class="qtop"><span>Frage ${H.qi + 1} / ${H.quiz.questions.length}</span><span>${answeredCount()} / ${H.players.size} Antworten</span></div>
+    <div class="qtop"><span>${t('qOf', H.qi + 1, H.quiz.questions.length)}</span><span>${t('answersCount', answeredCount(), H.players.size)}</span></div>
     <div class="qtext">${esc(Q.q)}</div>
     <div class="answers">${Q.answers.map((a, k) => `<div class="ans ${COLORS[k]} ${Q.correct.includes(k) ? 'ok' : 'dim'}">
       <span class="shape">${Q.correct.includes(k) ? '✓' : SHAPES[k]}</span><span>${esc(a)}</span><span class="cnt">${counts[k]}</span></div>`).join('')}</div>
-    <div class="controls"><button class="btn big" id="hnext">Rangliste ▶</button></div>
+    <div class="controls"><button class="btn big" id="hnext">${t('toBoard')}</button></div>
   </div>`;
   $('#hnext').onclick = hostLeaderboard;
 }
@@ -427,9 +607,9 @@ function hostLeaderboard(){
   H.phase = 'board';
   const last = H.qi >= H.quiz.questions.length - 1;
   app.innerHTML = `${statusBadge()}<div class="host">
-    <h2 class="bigtitle">Rangliste</h2>
-    <div class="lb">${ranked().slice(0, 5).map((p, i) => `<div class="lbrow" style="animation-delay:${i * 80}ms"><span class="pos">${i + 1}</span><span class="nm">${esc(p.name)}</span>${p.last ? `<span class="plus">+${p.last}</span>` : ''}<span>${p.score}</span></div>`).join('')}</div>
-    <div class="controls"><button class="btn big" id="hnext">${last ? 'Endergebnis 🏆' : 'Nächste Frage ▶'}</button></div>
+    <h2 class="bigtitle">${t('leaderboard')}</h2>
+    <div class="lb">${ranked().slice(0, 5).map((p, i) => `<div class="lbrow" style="animation-delay:${i * 80}ms"><span class="pos">${i + 1}</span>${avImg(p.av)}<span class="nm">${esc(p.name)}</span>${p.last ? `<span class="plus">+${p.last}</span>` : ''}<span>${p.score}</span></div>`).join('')}</div>
+    <div class="controls"><button class="btn big" id="hnext">${last ? t('final') : t('next')}</button></div>
   </div>`;
   $('#hnext').onclick = () => last ? finish() : startQuestion(H.qi + 1);
 }
@@ -438,21 +618,21 @@ function finish(){
   H.phase = 'end';
   const r = ranked(), res = {};
   r.forEach((p, i) => res[p.id] = { r: i + 1, s: p.score });
-  hpub({ t: 'end', podium: r.slice(0, 3).map(p => ({ name: p.name, score: p.score })), res, total: r.length });
+  hpub({ t: 'end', podium: r.slice(0, 3).map(p => ({ name: p.name, score: p.score, av: p.av || '' })), res, total: r.length });
   setTimeout(() => H.client.publish(topic(H.code, 'h'), '', { qos: 1, retain: true }), 60000); // gespeicherten Zustand am Server löschen
-  const pod = (p, k) => p ? `<div class="pod p${k}"><div class="nm">${esc(p.name)}</div><div class="muted">${p.score}</div><div class="blk">${k}</div></div>` : '';
+  const pod = (p, k) => p ? `<div class="pod p${k}">${avImg(p.av, 'av pod-av')}<div class="nm">${esc(p.name)}</div><div class="muted">${p.score}</div><div class="blk">${k}</div></div>` : '';
   app.innerHTML = `${statusBadge()}<div class="host">
     <h2 class="bigtitle">🏆 ${esc(H.quiz.title)}</h2>
     <div class="podium">${pod(r[1], 2)}${pod(r[0], 1)}${pod(r[2], 3)}</div>
-    <table class="res"><tr><th>#</th><th>Name</th><th>Richtig</th><th>Punkte</th></tr>
-      ${r.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${p.correct} / ${H.quiz.questions.length}</td><td>${p.score}</td></tr>`).join('')}</table>
-    <div class="controls"><button class="btn ghost" id="hcsv">Ergebnisse als CSV</button><button class="btn" id="hagain">Neues Spiel</button></div>
+    <table class="res"><tr><th>#</th><th>${t('thName')}</th><th>${t('thCorrect')}</th><th>${t('thPoints')}</th></tr>
+      ${r.map((p, i) => `<tr><td>${i + 1}</td><td class="tdn">${avImg(p.av, 'av sm')}${esc(p.name)}</td><td>${p.correct} / ${H.quiz.questions.length}</td><td>${p.score}</td></tr>`).join('')}</table>
+    <div class="controls"><button class="btn ghost" id="hcsv">${t('csv')}</button><button class="btn" id="hagain">${t('newGame')}</button></div>
   </div>`;
   $('#hcsv').onclick = () => {
-    const rows = [['Platz','Name','Richtig','Punkte'], ...r.map((p, i) => [i + 1, p.name, p.correct, p.score])];
+    const rows = [[t('thRank'),t('thName'),t('thCorrect'),t('thPoints')], ...r.map((p, i) => [i + 1, p.name, p.correct, p.score])];
     const csv = '﻿' + rows.map(x => x.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = H.quiz.title.replace(/[^\w\- ]+/g, '') + ' Ergebnisse.csv'; a.click();
+    a.download = H.quiz.title.replace(/[^\w\- ]+/g, '') + ' ' + t('csvFile') + '.csv'; a.click();
   };
   $('#hagain').onclick = () => { H.client.publish(topic(H.code, 'h'), '', { qos: 1, retain: true }); const q = H.quiz; H.client.end(); H = null; renderHostSetup(q); };
 }
@@ -462,14 +642,14 @@ let P = null;
 async function joinGame(code, name){
   store.set('ql_name', name);
   let id = store.get('ql_id_' + code); if (!id) { id = rnd(12); store.set('ql_id_' + code, id); }
-  app.innerHTML = spinner('Verbinde…');
+  rerender = null; app.innerHTML = spinner(t('connecting'));
   let client;
   try { client = await connectBroker(+code[0]); }
-  catch(e){ return renderHome(code, 'Keine Verbindung zum Quiz-Server. Internet prüfen und nochmal versuchen.'); }
-  P = { code, name, id, client, qi: -1, acked: false, state: null, title: '' };
+  catch(e){ return renderHome(code, t('noServer')); }
+  P = { code, name, id, client, avUrl: avatarUrl(AVATAR, name), qi: -1, acked: false, state: null, title: '' };
   client.subscribe(topic(code, 'h'), { qos: 1 });
-  client.on('message', (t, buf) => { const s = buf.toString(); if (!s) return; let m; try { m = JSON.parse(s); } catch(e){ return; } playerMsg(m); });
-  const send = () => client.publish(topic(code, 'p'), JSON.stringify({ t: 'join', id, name }), { qos: 1 });
+  client.on('message', (tp, buf) => { const s = buf.toString(); if (!s) return; let m; try { m = JSON.parse(s); } catch(e){ return; } playerMsg(m); });
+  const send = () => client.publish(topic(code, 'p'), JSON.stringify({ t: 'join', id, name, av: AVATAR }), { qos: 1 });
   client.on('offline', () => setConn(false));
   client.on('reconnect', () => setConn(false));
   client.on('connect', () => { setConn(true); send(); });
@@ -478,9 +658,9 @@ async function joinGame(code, name){
   const jt = setInterval(() => {
     if (P.acked) return clearInterval(jt);
     send();
-    if (++tries === 3) { const h = $('#jwait'); if (h) h.textContent = 'Noch keine Antwort vom Host … stimmt der Code? Ist die Host-Seite noch offen?'; }
+    if (++tries === 3) { const h = $('#jwait'); if (h) h.textContent = t('noHost'); }
   }, 3000);
-  playerScreen(`<div class="center"><div class="spinner"></div><p id="jwait">Trete Raum ${esc(code)} bei…</p></div>`);
+  playerScreen(`<div class="center"><div class="spinner"></div><p id="jwait">${t('joining', esc(code))}</p></div>`);
 }
 function playerScreen(html){ app.innerHTML = `${statusBadge()}<div class="player">${html}</div><div class="pname">${esc(P.name)}</div>`; }
 
@@ -505,12 +685,12 @@ function playerMsg(m){
 }
 function playerLobby(){
   setTick(null);
-  playerScreen(`<div class="center"><div class="bigicon">✅</div><h2>Du bist drin, ${esc(P.name)}!</h2>
-    <p class="muted">${P.title ? esc(P.title) + ' – ' : ''}gleich geht's los.</p></div>`);
+  playerScreen(`<div class="center">${P.avUrl ? avImg(P.avUrl, 'av huge') : '<div class="bigicon">✅</div>'}<h2>${t('youreIn', esc(P.name))}</h2>
+    <p class="muted">${P.title ? esc(P.title) + ' – ' : ''}${t('soon')}</p></div>`);
 }
 function playerQuestion(m){
   const end = Date.now() + m.left * 1000;
-  playerScreen(`<div class="ptimer"><span>Frage ${m.qi + 1} / ${m.n}</span><span class="timer" id="ptime" style="width:3rem;height:3rem;font-size:1.3rem">${Math.ceil(m.left)}</span></div>
+  playerScreen(`<div class="ptimer"><span>${t('qOf', m.qi + 1, m.n)}</span><span class="timer" id="ptime" style="width:3rem;height:3rem;font-size:1.3rem">${Math.ceil(m.left)}</span></div>
     <div class="ptext">${esc(m.q)}</div>
     ${m.img ? `<img class="qimg" src="${esc(m.img)}" alt="" style="max-height:25vh">` : ''}
     <div class="answers">${m.answers.map((a, k) => `<button class="ans ${COLORS[k]}" data-k="${k}"><span class="shape">${SHAPES[k]}</span><span>${esc(a)}</span></button>`).join('')}</div>`);
@@ -520,9 +700,9 @@ function playerQuestion(m){
     if (navigator.vibrate) try { navigator.vibrate(30); } catch(e){}
     setTick(null);
     playerScreen(`<div class="center"><div class="ans ${COLORS[k]}" style="font-size:2.5rem;width:6rem;height:6rem;justify-content:center;min-height:0">${SHAPES[k]}</div>
-      <h2>Antwort gesendet</h2><p class="muted">${esc(m.answers[k])}</p><p class="muted">Warte auf die Auflösung…</p></div>`);
+      <h2>${t('sent')}</h2><p class="muted">${esc(m.answers[k])}</p><p class="muted">${t('waitReveal')}</p></div>`);
   });
-  setTick(() => { const t = $('#ptime'); const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (t) t.textContent = left;
+  setTick(() => { const te = $('#ptime'); const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (te) te.textContent = left;
     if (left <= 0) { app.querySelectorAll('.player .ans').forEach(b => b.disabled = true); setTick(null); } }, 250);
 }
 function playerReveal(m){
@@ -530,21 +710,21 @@ function playerReveal(m){
   const r = m.res[P.id];
   const right = m.correct.map(k => `${SHAPES[k]} ${esc(m.answers[k])}`).join('<br>');
   let box;
-  if (!r) box = `<div class="result none">Du warst bei dieser Frage noch nicht dabei</div>`;
-  else if (r.c === true) box = `<div class="result ok"><div class="bigicon">✓</div>Richtig!<div style="font-size:1.2rem">+${r.p} Punkte</div></div>`;
-  else if (r.c === false) box = `<div class="result no"><div class="bigicon">✗</div>Leider falsch</div>`;
-  else box = `<div class="result none"><div class="bigicon">⏱</div>Keine Antwort</div>`;
+  if (!r) box = `<div class="result none">${t('notYet')}</div>`;
+  else if (r.c === true) box = `<div class="result ok"><div class="bigicon">✓</div>${t('right')}<div style="font-size:1.2rem">${t('plus', r.p)}</div></div>`;
+  else if (r.c === false) box = `<div class="result no"><div class="bigicon">✗</div>${t('wrong')}</div>`;
+  else box = `<div class="result none"><div class="bigicon">⏱</div>${t('noAnswer')}</div>`;
   playerScreen(`<div class="center">${box}
-    <p class="muted">Richtig war:<br><strong style="color:var(--fg)">${right}</strong></p>
-    ${r ? `<h2>${r.s} Punkte · Platz ${r.r} von ${m.total}</h2>` : ''}</div>`);
+    <p class="muted">${t('correctWas')}<br><strong style="color:var(--fg)">${right}</strong></p>
+    ${r ? `<h2>${t('ptsRank', r.s, r.r, m.total)}</h2>` : ''}</div>`);
 }
 function playerEnd(m){
   setTick(null);
   const r = m.res[P.id];
   const medal = r ? (['🥇','🥈','🥉'][r.r - 1] || '🎉') : '🎉';
   playerScreen(`<div class="center"><div class="bigicon">${medal}</div>
-    ${r ? `<h2>Platz ${r.r} von ${m.total}</h2><p>${r.s} Punkte</p>` : '<h2>Quiz beendet</h2>'}
-    <div class="lb">${m.podium.map((p, i) => `<div class="lbrow"><span class="pos">${i + 1}</span><span class="nm">${esc(p.name)}</span><span>${p.score}</span></div>`).join('')}</div></div>`);
+    ${r ? `<h2>${t('rankOf', r.r, m.total)}</h2><p>${t('pts', r.s)}</p>` : `<h2>${t('ended')}</h2>`}
+    <div class="lb">${m.podium.map((p, i) => `<div class="lbrow"><span class="pos">${i + 1}</span>${avImg(p.av)}<span class="nm">${esc(p.name)}</span><span>${p.score}</span></div>`).join('')}</div></div>`);
   try { P.client.end(); } catch(e){}
 }
 
@@ -553,15 +733,15 @@ const lstore = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
 };
-const G = { topic: '', count: 10, diff: 'mittel', time: 20, lang: 'Deutsch', images: true, extra: '' };
+const G = { topic: '', count: 10, diff: 1, time: 20, lang: '', images: true, extra: '' };
 
 function makePrompt(){
   const img = G.images;
   return `Erstelle ein Multiple-Choice-Quiz.
 Thema: ${G.topic}
 Anzahl Fragen: ${G.count}
-Schwierigkeit: ${G.diff}
-Sprache der Fragen und Antworten: ${G.lang}
+Schwierigkeit: ${['leicht', 'mittel', 'schwer', 'gemischt (leicht bis schwer)'][G.diff]}
+Sprache der Fragen und Antworten: ${G.lang || t('defLang')}
 ${G.extra ? 'Zusätzliche Wünsche: ' + G.extra + '\n' : ''}
 Regeln:
 - Jede Frage hat 2 bis 4 kurze Antworten (max. ca. 60 Zeichen), in der Regel genau eine richtig.
@@ -579,12 +759,12 @@ async function geminiModel(key){
   const saved = lstore.get('ql_gemini_model'); if (saved) return saved;
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`);
   const j = await r.json();
-  if (!r.ok) throw new Error(j.error?.message || 'Key ungültig');
+  if (!r.ok) throw new Error(j.error?.message || t('badKey'));
   const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''))
     .filter(id => /^gemini/.test(id) && !/tts|image|live|audio|embed|transcribe|translate|omni/.test(id));
   const flash = ids.filter(id => /flash/.test(id) && !/lite|preview|exp/.test(id)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
   const pick = flash[0] || ids.find(id => /flash/.test(id)) || ids[0];
-  if (!pick) throw new Error('Kein passendes Gemini-Modell gefunden.');
+  if (!pick) throw new Error(t('noModel'));
   return pick;
 }
 async function askGemini(key, prompt){
@@ -595,70 +775,429 @@ async function askGemini(key, prompt){
   });
   const j = await r.json();
   if (!r.ok) {
-    if (r.status === 429) throw new Error('Das kostenlose Kontingent ist gerade ausgeschöpft. Bitte in ein paar Minuten erneut versuchen.');
+    if (r.status === 429) throw new Error(t('quota'));
     if (r.status === 404) lstore.set('ql_gemini_model', null);
-    throw new Error(j.error?.message || ('Fehler ' + r.status));
+    throw new Error(j.error?.message || (t('error') + r.status));
   }
   return (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
 }
 
-function renderGenerator(errMsg = ''){
-  setTick(null);
-  const key = lstore.get('ql_gemini_key') || '';
-  app.innerHTML = `<div class="home">
-    <h1 class="logo">Quiz<span>Quelle</span></h1>
-    <section class="card">
-      <h2>Quiz mit KI erstellen</h2>
-      <label class="f">Thema <input id="gtopic" value="${esc(G.topic)}" placeholder="z. B. Hauptstädte Europas, Photosynthese, 80er-Musik"></label>
-      <div class="grid2">
-        <label class="f">Fragen <input id="gcount" type="number" min="1" max="40" value="${G.count}"></label>
-        <label class="f">Sekunden pro Frage <input id="gtime" type="number" min="5" max="240" value="${G.time}"></label>
-        <label class="f">Schwierigkeit <select id="gdiff">${['leicht','mittel','schwer','gemischt'].map(d => `<option ${d === G.diff ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
-        <label class="f">Sprache <input id="glang" value="${esc(G.lang)}"></label>
-      </div>
-      <label class="chk"><input type="checkbox" id="gimg" ${G.images ? 'checked' : ''}> Passende Bilder von Wikipedia</label>
-      <label class="f">Weitere Wünsche (optional) <input id="gextra" value="${esc(G.extra)}" placeholder="z. B. für 10-Jährige, mit Fun Facts"></label>
-
-      <div class="explain">
-        <strong>Kostenloser Gemini-Schlüssel</strong>
-        <p>Das Quiz schreibt Googles KI Gemini. Dafür brauchst du einmalig einen kostenlosen API-Schlüssel:</p>
-        <ol>
-          <li>Öffne <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> und melde dich mit deinem Google-Konto an.</li>
-          <li>Klicke auf „API-Schlüssel erstellen“ (englisch: „Create API key“).</li>
-          <li>Kopiere den Schlüssel (er beginnt mit „AIza…“) und füge ihn unten ein.</li>
-        </ol>
-        <p class="small muted">Der Schlüssel bleibt nur in diesem Browser gespeichert und wird nur an Google geschickt. Die kostenlose Stufe hat ein Tageslimit. Google darf Eingaben aus der kostenlosen Stufe zur Verbesserung seiner Produkte verwenden, gib also keine vertraulichen Inhalte ein.</p>
-      </div>
-      <label class="f">Gemini-API-Schlüssel <input id="gkey" type="password" value="${esc(key)}" placeholder="AIza…" autocomplete="off"></label>
-      ${key ? '<p class="small muted" style="margin:0">Schlüssel gespeichert · <a href="#" id="gdel">löschen</a></p>' : ''}
-
-      <button class="btn big" id="ggo">Quiz erstellen</button>
-      <p class="err" id="gerr">${esc(errMsg)}</p>
-      <button class="btn ghost" id="gback">← Zurück</button>
-    </section></div>`;
-
-  const read = () => {
+function readG(){
     G.topic = $('#gtopic').value.trim(); G.count = Math.max(1, Math.min(40, +$('#gcount').value || 10));
-    G.time = Math.max(5, Math.min(240, +$('#gtime').value || 20)); G.diff = $('#gdiff').value;
-    G.lang = $('#glang').value.trim() || 'Deutsch'; G.images = $('#gimg').checked; G.extra = $('#gextra').value.trim();
+    G.time = Math.max(5, Math.min(240, +$('#gtime').value || 20)); G.diff = +$('#gdiff').value;
+    G.lang = $('#glang').value.trim(); G.images = $('#gimg').checked; G.extra = $('#gextra').value.trim();
     const k = $('#gkey').value.trim();
     if (k !== (lstore.get('ql_gemini_key') || '')) { lstore.set('ql_gemini_key', k || null); lstore.set('ql_gemini_model', null); }
-  };
-  $('#gback').onclick = () => { read(); renderHome(); };
-  if ($('#gdel')) $('#gdel').onclick = e => { e.preventDefault(); lstore.set('ql_gemini_key', null); lstore.set('ql_gemini_model', null); read(); $('#gkey').value = ''; renderGenerator(); };
+}
+function renderGenerator(errMsg = ''){
+  setTick(null); rerender = () => { if ($('#gtopic')) readG(); renderGenerator(); };
+  const key = lstore.get('ql_gemini_key') || '';
+  app.innerHTML = `${langSwitch()}<div class="home">
+    <h1 class="logo">${t('logo')}</h1>
+    <section class="card">
+      <h2>${t('genTitle')}</h2>
+      <label class="f">${t('topic')} <input id="gtopic" value="${esc(G.topic)}" placeholder="${t('topicPh')}"></label>
+      <div class="grid2">
+        <label class="f">${t('count')} <input id="gcount" type="number" min="1" max="40" value="${G.count}"></label>
+        <label class="f">${t('secs')} <input id="gtime" type="number" min="5" max="240" value="${G.time}"></label>
+        <label class="f">${t('diff')} <select id="gdiff">${t('diffs').map((d, i) => `<option value="${i}" ${i === G.diff ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+        <label class="f">${t('qlang')} <input id="glang" value="${esc(G.lang || t('defLang'))}"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="gimg" ${G.images ? 'checked' : ''}> ${t('images')}</label>
+      <label class="f">${t('extra')} <input id="gextra" value="${esc(G.extra)}" placeholder="${t('extraPh')}"></label>
+
+      <div class="explain">
+        <strong>${t('keyHead')}</strong>
+        <p>${t('keyIntro')}</p>
+        <ol>
+          <li>${t('keyStep1', '<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>')}</li>
+          <li>${t('keyStep2')}</li>
+          <li>${t('keyStep3')}</li>
+        </ol>
+        <p class="small muted">${t('keyNote')}</p>
+      </div>
+      <label class="f">${t('keyLabel')} <input id="gkey" type="password" value="${esc(key)}" placeholder="AIza…" autocomplete="off"></label>
+      ${key ? `<p class="small muted" style="margin:0">${t('keySaved')} · <a href="#" id="gdel">${t('del')}</a></p>` : ''}
+
+      <button class="btn big" id="ggo">${t('create')}</button>
+      <p class="err" id="gerr">${esc(errMsg)}</p>
+      <button class="btn ghost" id="gback">${t('back')}</button>
+    </section></div>`;
+
+  $('#gback').onclick = () => { readG(); renderHome(); };
+  if ($('#gdel')) $('#gdel').onclick = e => { e.preventDefault(); lstore.set('ql_gemini_key', null); lstore.set('ql_gemini_model', null); readG(); $('#gkey').value = ''; renderGenerator(); };
   $('#ggo').onclick = async () => {
-    read();
+    readG();
     const err = m => $('#gerr').textContent = m;
-    if (!G.topic) return err('Bitte ein Thema eingeben.');
+    if (!G.topic) return err(t('needTopic'));
     const key = lstore.get('ql_gemini_key');
-    if (!key) return err('Bitte zuerst deinen Gemini-Schlüssel einfügen (Anleitung oben).');
-    const btn = $('#ggo'); btn.disabled = true; btn.textContent = 'Gemini schreibt das Quiz…'; err('');
+    if (!key) return err(t('needKey'));
+    const btn = $('#ggo'); btn.disabled = true; btn.textContent = t('writing'); err('');
     try {
       const raw = parseJsonLoose(await askGemini(key, makePrompt()));
       raw.time = raw.time || G.time;
-      prepareQuiz(normalizeQuiz(raw));
-    } catch(e){ btn.disabled = false; btn.textContent = 'Quiz erstellen'; err('Fehler: ' + e.message); }
+      prepareQuiz(normalizeQuiz(raw), true);
+    } catch(e){ btn.disabled = false; btn.textContent = t('create'); err(t('error') + e.message); }
   };
+}
+
+
+/* ====== Avatare (DiceBear "adventurer", api.dicebear.com 9.x) ====== */
+Object.assign(I18N.de, { avatar: 'Dein Avatar', avBg: 'Hintergrund', avHair: 'Haare', avSkin: 'Haut', masc: 'Maskulin', fem: 'Feminin',
+  avCredit: 'Avatare: „Adventurer“ von <a href="https://www.dicebear.com/styles/adventurer/" target="_blank" rel="noopener">Lisa Wischofsky</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, über <a href="https://www.dicebear.com" target="_blank" rel="noopener">DiceBear</a>' });
+Object.assign(I18N.en, { avatar: 'Your avatar', avBg: 'Background', avHair: 'Hair', avSkin: 'Skin', masc: 'Masculine', fem: 'Feminine',
+  avCredit: 'Avatars: “Adventurer” by <a href="https://www.dicebear.com/styles/adventurer/" target="_blank" rel="noopener">Lisa Wischofsky</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, via <a href="https://www.dicebear.com" target="_blank" rel="noopener">DiceBear</a>' });
+const AV_TONE = { bg: [55, 72], hair: [50, 32], skin: [42, 70] }; // Sättigung, Helligkeit je Regler
+function hslHex(h, sat, l){
+  sat /= 100; l /= 100;
+  const f = n => { const k = (n + h / 30) % 12, a = sat * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return f(0) + f(8) + f(4);
+}
+const range = (pre, n) => Array.from({ length: n }, (_, i) => pre + String(i + 1).padStart(2, '0')).join(',');
+function cleanAv(a){
+  const h = v => Math.max(0, Math.min(360, Math.round(+v || 0)));
+  return a && typeof a === 'object' ? { bg: h(a.bg), hair: h(a.hair), skin: h(a.skin), g: a.g === 'f' ? 'f' : 'm' } : null;
+}
+function avatarUrl(av, seed){
+  av = cleanAv(av); if (!av) return '';
+  const f = av.g === 'f';
+  return 'https://api.dicebear.com/9.x/adventurer/svg?' + [
+    'seed=' + encodeURIComponent(seed || 'quiz'),
+    'backgroundColor=' + hslHex(av.bg, ...AV_TONE.bg),
+    'hairColor=' + hslHex(av.hair, ...AV_TONE.hair),
+    'skinColor=' + hslHex(av.skin, ...AV_TONE.skin),
+    'hair=' + (f ? range('long', 26) : range('short', 19)),
+    'earringsProbability=' + (f ? 35 : 0),
+    'features=' + (f ? 'birthmark,blush,freckles' : 'birthmark,blush,freckles,mustache')
+  ].join('&');
+}
+const avImg = (url, cls = 'av') => url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy">` : '';
+function avLoad(){
+  try { const a = cleanAv(JSON.parse(localStorage.getItem('ql_avatar') || 'null')); if (a) return a; } catch(e){}
+  return { bg: Math.floor(Math.random() * 360), hair: 30, skin: 28, g: Math.random() < .5 ? 'f' : 'm' };
+}
+function avSave(a){ try { localStorage.setItem('ql_avatar', JSON.stringify(a)); } catch(e){} }
+function avPickerHtml(a){
+  const track = k => `linear-gradient(90deg,${[0, 60, 120, 180, 240, 300, 360].map(h => '#' + hslHex(h, ...AV_TONE[k])).join(',')})`;
+  const slider = k => `<label class="avs"><span>${t({ bg: 'avBg', hair: 'avHair', skin: 'avSkin' }[k])}</span>
+    <input type="range" min="0" max="360" value="${a[k]}" data-av="${k}" style="--track:${track(k)}"></label>`;
+  return `<div class="avpick">
+    <div class="avprev"><img id="avImg" class="av big" src="" alt="${t('avatar')}"></div>
+    <div class="avctl">
+      ${slider('bg')}${slider('hair')}${slider('skin')}
+    </div>
+    <div class="seg avg"><button type="button" data-g="m" class="${a.g === 'm' ? 'on' : ''}">${t('masc')}</button><button type="button" data-g="f" class="${a.g === 'f' ? 'on' : ''}">${t('fem')}</button></div>
+    <div class="avcredit">${t('avCredit')}</div>
+  </div>`;
+}
+function bindAvPicker(a){
+  let tm = null;
+  const upd = (now) => { clearTimeout(tm); const go = () => { const img = $('#avImg'); if (img) img.src = avatarUrl(a, $('#jname')?.value.trim() || 'quiz'); }; now ? go() : tm = setTimeout(go, 120); };
+  document.querySelectorAll('.avpick input[data-av]').forEach(r => r.oninput = () => { a[r.dataset.av] = +r.value; avSave(a); upd(); });
+  document.querySelectorAll('.avpick [data-g]').forEach(b => b.onclick = () => {
+    a.g = b.dataset.g; avSave(a); document.querySelectorAll('.avpick [data-g]').forEach(x => x.classList.toggle('on', x === b)); upd(true);
+  });
+  const nm = $('#jname'); if (nm) nm.addEventListener('input', () => upd());
+  upd(true);
+}
+
+/* ====== Quiz-Editor ====== */
+Object.assign(I18N.de, {
+  editorBtn: '✎ Quiz-Editor', edit: '✎ Bearbeiten', edTitlePh: 'Titel des Quiz', defTime: 'Standardzeit', sec: 's',
+  questions: 'Fragen', addQ: '+ Frage', question: n => `Frage ${n}`, qText: 'Fragetext', qTextPh: 'Wie lautet die Frage?',
+  answers: 'Antworten', answerPh: n => `Antwort ${n}`, addA: '+ Antwort', markCorrect: 'Als richtig markieren', multiHint: 'Klicke auf ✓, um richtige Antworten zu markieren. Mehrere sind möglich.',
+  tf: 'Richtig/Falsch', tfAnswers: ['Richtig', 'Falsch'], time: 'Zeit', image: 'Bild', wikiPh: 'Wikipedia-Suchbegriff (englisch), z. B. Eiffel Tower', search: 'Suchen',
+  urlPh: 'oder Bild-URL einfügen', removeImg: 'Bild entfernen', noImg: 'Kein Bild gefunden.', searching: 'Suche…',
+  up: 'Nach oben', down: 'Nach unten', dup: 'Duplizieren', del2: 'Löschen', sure: 'Sicher?',
+  preview: 'Vorschau', beamer: 'Beamer', phone: 'Handy', showSol: 'Lösung zeigen',
+  import: 'Importieren', export: 'JSON speichern', copyLink: 'Host-Link kopieren', play: 'Lobby öffnen ▶', newQuiz: 'Neues Quiz', close: 'Schließen',
+  wNoText: 'Fragetext fehlt', wFewA: 'Mindestens 2 Antworten', wNoCorrect: 'Keine richtige Antwort markiert', fixFirst: n => `Bitte zuerst Frage ${n} vervollständigen.`,
+  saved: 'Entwurf automatisch gespeichert', syncHint: 'Änderungen werden beim Schließen übernommen.', chars: (a, b) => `${a}/${b}`, empty: 'Noch keine Fragen.'
+});
+Object.assign(I18N.en, {
+  editorBtn: '✎ Quiz editor', edit: '✎ Edit', edTitlePh: 'Quiz title', defTime: 'Default time', sec: 's',
+  questions: 'Questions', addQ: '+ Question', question: n => `Question ${n}`, qText: 'Question text', qTextPh: 'What is the question?',
+  answers: 'Answers', answerPh: n => `Answer ${n}`, addA: '+ Answer', markCorrect: 'Mark as correct', multiHint: 'Click ✓ to mark correct answers. Several are allowed.',
+  tf: 'True/False', tfAnswers: ['True', 'False'], time: 'Time', image: 'Image', wikiPh: 'Wikipedia search term (English), e.g. Eiffel Tower', search: 'Search',
+  urlPh: 'or paste an image URL', removeImg: 'Remove image', noImg: 'No image found.', searching: 'Searching…',
+  up: 'Move up', down: 'Move down', dup: 'Duplicate', del2: 'Delete', sure: 'Sure?',
+  preview: 'Preview', beamer: 'Projector', phone: 'Phone', showSol: 'Show solution',
+  import: 'Import', export: 'Save JSON', copyLink: 'Copy host link', play: 'Open lobby ▶', newQuiz: 'New quiz', close: 'Close',
+  wNoText: 'Question text missing', wFewA: 'At least 2 answers', wNoCorrect: 'No correct answer marked', fixFirst: n => `Please complete question ${n} first.`,
+  saved: 'Draft saved automatically', syncHint: 'Changes are applied when you close the editor.', chars: (a, b) => `${a}/${b}`, empty: 'No questions yet.'
+});
+
+const E = { quiz: null, sel: 0, view: 'host', sol: true, saveT: null, loaded: false };
+const blankQ = () => ({ q: '', answers: ['', '', '', ''], correct: [0], time: E.quiz?.time || 20, img: '', imgq: '' });
+
+function draftLoad(){ try { return JSON.parse(localStorage.getItem('ql_draft') || 'null'); } catch(e){ return null; } }
+function draftSave(now = false){
+  if (E.loaded) return; clearTimeout(E.saveT);
+  const snap = JSON.stringify(E.quiz); // Stand jetzt festhalten, nicht beim Auslösen
+  const w = () => { try { localStorage.setItem('ql_draft', snap); } catch(e){} };
+  if (now) w(); else E.saveT = setTimeout(w, 300);
+}
+
+function toEditable(qz){
+  return {
+    title: qz.title || '', time: qz.time || 20,
+    questions: (qz.questions || []).map(x => {
+      const answers = (x.answers || []).map(String).slice(0, 4);
+      while (answers.length < 2) answers.push('');
+      const c = (Array.isArray(x.correct) ? x.correct : [x.correct]).map(Number).filter(n => n >= 0 && n < answers.length);
+      return { q: String(x.q || x.question || ''), answers, correct: c.length ? c : [0], time: +x.time || qz.time || 20, img: String(x.img || x.image || ''), imgq: String(x.imgq || x.image_search || '') };
+    })
+  };
+}
+function qWarnings(x){
+  const w = [];
+  if (!x.q.trim()) w.push(t('wNoText'));
+  const filled = x.answers.map((a, i) => a.trim() ? i : -1).filter(i => i >= 0);
+  if (filled.length < 2) w.push(t('wFewA'));
+  if (!x.correct.some(i => filled.includes(i))) w.push(t('wNoCorrect'));
+  return w;
+}
+function cleanQuiz(){
+  const qz = E.quiz;
+  return {
+    title: qz.title.trim() || 'Quiz', time: qz.time,
+    questions: qz.questions.map(x => {
+      const keep = x.answers.map((a, i) => ({ a: a.trim(), i })).filter(o => o.a);
+      const out = { q: x.q.trim(), answers: keep.map(o => o.a), correct: keep.map((o, j) => x.correct.includes(o.i) ? j : -1).filter(j => j >= 0), time: x.time };
+      if (x.img) out.img = x.img; else if (x.imgq.trim()) out.image_search = x.imgq.trim();
+      return out;
+    })
+  };
+}
+
+function openEditor(quiz){
+  E.loaded = !!quiz;
+  E.quiz = quiz ? toEditable(quiz) : (draftLoad() || { title: '', time: 20, questions: [] });
+  if (!E.quiz.questions.length) E.quiz.questions.push(blankQ());
+  E.sel = 0;
+  let ov = $('#editor'); if (!ov) { ov = document.createElement('div'); ov.id = 'editor'; ov.className = 'ov'; document.body.appendChild(ov); }
+  document.body.style.overflow = 'hidden';
+  renderEditor();
+  setTimeout(() => $('#edQ')?.focus(), 50);
+}
+function closeEditor(sync = true){
+  const ov = $('#editor'); if (!ov) return;
+  ov.remove(); document.body.style.overflow = ''; draftSave(true);
+  // Geladene Quizze: Änderungen in die Vorschau übernehmen, wenn alles vollständig ist
+  if (sync && E.loaded && !E.quiz.questions.some(q => qWarnings(q).length)) prepareQuiz(normalizeQuiz(cleanQuiz()));
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#editor')) closeEditor(); });
+
+function renderEditor(){
+  const ov = $('#editor'); if (!ov) return;
+  const qz = E.quiz, x = qz.questions[E.sel];
+  ov.innerHTML = `<div class="ed" role="dialog" aria-modal="true">
+    <header class="edhead">
+      <input id="edTitle" class="edtitle" value="${esc(qz.title)}" placeholder="${t('edTitlePh')}">
+      <label class="edtime">${t('defTime')} <input id="edDefTime" type="number" min="5" max="240" value="${qz.time}"> ${t('sec')}</label>
+      <div class="edbtns">
+        <label class="btn ghost sm">${t('import')}<input type="file" id="edImport" accept=".json,application/json" hidden></label>
+        <button class="btn ghost sm" id="edExport">${t('export')}</button>
+        <button class="btn ghost sm" id="edLink">${t('copyLink')}</button>
+        <button class="btn ghost sm" id="edNew">${t('newQuiz')}</button>
+        <button class="btn sm" id="edPlay">${t('play')}</button>
+        <button class="edx" id="edClose" title="${t('close')}" aria-label="${t('close')}">✕</button>
+      </div>
+    </header>
+    <div class="edbody">
+      <aside class="edlist">
+        <div class="edlabel">${t('questions')} <span class="muted">(${qz.questions.length})</span></div>
+        <ol id="edItems">${qz.questions.map((q, i) => listItem(q, i)).join('')}</ol>
+        <button class="btn ghost sm" id="edAddQ">${t('addQ')}</button>
+      </aside>
+      <section class="edform">${x ? formHtml(x) : `<p class="muted">${t('empty')}</p>`}</section>
+      <section class="edprev">
+        <div class="edprevbar">
+          <span class="edlabel">${t('preview')}</span>
+          <div class="seg"><button data-v="host" class="${E.view === 'host' ? 'on' : ''}">${t('beamer')}</button><button data-v="phone" class="${E.view === 'phone' ? 'on' : ''}">${t('phone')}</button></div>
+          <label class="chk small"><input type="checkbox" id="edSol" ${E.sol ? 'checked' : ''}> ${t('showSol')}</label>
+        </div>
+        <div class="edstagewrap" id="edStageWrap"><div class="edstage ${E.view}" id="edStage"></div></div>
+        <p class="muted small" id="edMsg">${E.loaded ? t('syncHint') : t('saved')}</p>
+      </section>
+    </div>
+  </div>`;
+  bindEditor();
+  renderPreview();
+}
+function listItem(q, i){
+  const w = qWarnings(q);
+  return `<li draggable="true" data-i="${i}" class="${i === E.sel ? 'on' : ''}">
+    <span class="num">${i + 1}</span>
+    <span class="lt">${esc(q.q.trim() || '…')}</span>
+    <span class="meta">${q.img || q.imgq ? '▣ ' : ''}${q.time}${t('sec')}${w.length ? ` <b class="warn" title="${esc(w.join(' · '))}">!</b>` : ''}</span>
+  </li>`;
+}
+function formHtml(x){
+  const i = E.sel, n = E.quiz.questions.length;
+  return `<div class="edqhead">
+      <h3>${t('question', i + 1)}</h3>
+      <div class="edqbtns">
+        <button class="ib" id="edUp" title="${t('up')}" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="ib" id="edDown" title="${t('down')}" ${i === n - 1 ? 'disabled' : ''}>↓</button>
+        <button class="ib" id="edDup" title="${t('dup')}">⧉</button>
+        <button class="ib danger" id="edDel" title="${t('del2')}" ${n === 1 ? 'disabled' : ''}>🗑</button>
+      </div>
+    </div>
+    <label class="f">${t('qText')} <textarea id="edQ" rows="3" maxlength="200" placeholder="${t('qTextPh')}">${esc(x.q)}</textarea></label>
+    <div class="cnt small muted" id="edQc">${t('chars', x.q.length, 120)}</div>
+    <div class="edlabel">${t('answers')}</div>
+    <div class="edans">${x.answers.map((a, k) => `<div class="arow">
+        <span class="sw ${COLORS[k]}">${SHAPES[k]}</span>
+        <input data-a="${k}" value="${esc(a)}" maxlength="90" placeholder="${t('answerPh', k + 1)}">
+        <button class="tick ${x.correct.includes(k) ? 'on' : ''}" data-c="${k}" title="${t('markCorrect')}">✓</button>
+        <button class="ib" data-r="${k}" ${x.answers.length <= 2 ? 'disabled' : ''}>✕</button>
+      </div>`).join('')}</div>
+    <div class="row edrow">${x.answers.length < 4 ? `<button class="btn ghost sm" id="edAddA">${t('addA')}</button>` : ''}<button class="btn ghost sm" id="edTF">${t('tf')}</button></div>
+    <p class="muted small" style="margin:0">${t('multiHint')}</p>
+    <div class="edlabel">${t('time')}: <span id="edTv">${x.time}</span> ${t('sec')}</div>
+    <input type="range" id="edTime" min="5" max="120" step="5" value="${Math.min(120, x.time)}">
+    <div class="edlabel">${t('image')}</div>
+    <div class="row edrow"><input id="edImgQ" value="${esc(x.imgq)}" placeholder="${t('wikiPh')}"><button class="btn ghost sm" id="edImgS" style="flex:0 0 auto">${t('search')}</button></div>
+    <input id="edImgU" value="${esc(x.img)}" placeholder="${t('urlPh')}">
+    <div id="edImgBox">${x.img ? `<div class="edimg"><img src="${esc(x.img)}" alt=""><button class="btn ghost sm" id="edImgX">${t('removeImg')}</button></div>` : ''}</div>
+    <div class="warns" id="edWarn">${qWarnings(x).map(w => `<span>! ${esc(w)}</span>`).join('')}</div>`;
+}
+
+function renderPreview(){
+  const st = $('#edStage'); if (!st) return;
+  const x = E.quiz.questions[E.sel]; if (!x) { st.innerHTML = ''; return; }
+  const n = E.quiz.questions.length, show = E.sol;
+  const filled = x.answers.map((a, k) => ({ a, k })).filter(o => o.a.trim() || !show);
+  const cls = k => show ? (x.correct.includes(k) ? 'ok' : 'dim') : '';
+  const sym = k => show && x.correct.includes(k) ? '✓' : SHAPES[k];
+  if (E.view === 'host') {
+    st.innerHTML = `<div class="host">
+      <div class="qtop"><span>${t('qOf', E.sel + 1, n)}</span><span>0 / 12</span></div>
+      <div class="qtext">${esc(x.q) || '<span style="opacity:.35">' + t('qTextPh') + '</span>'}</div>
+      ${x.img ? `<img class="qimg" src="${esc(x.img)}" alt="">` : ''}
+      <div class="timerwrap"><div class="timer">${x.time}</div><div class="bar"><div style="width:62%"></div></div></div>
+      <div class="answers">${filled.map(({ a, k }) => `<div class="ans ${COLORS[k]} ${cls(k)}"><span class="shape">${sym(k)}</span><span>${esc(a) || '<span style="opacity:.4">' + t('answerPh', k + 1) + '</span>'}</span></div>`).join('')}</div>
+    </div>`;
+  } else {
+    st.innerHTML = `<div class="player">
+      <div class="ptimer"><span>${t('qOf', E.sel + 1, n)}</span><span class="timer" style="width:3rem;height:3rem;font-size:1.3rem">${x.time}</span></div>
+      <div class="ptext">${esc(x.q) || '<span style="opacity:.35">' + t('qTextPh') + '</span>'}</div>
+      ${x.img ? `<img class="qimg" src="${esc(x.img)}" alt="" style="max-height:25%">` : ''}
+      <div class="answers">${filled.map(({ a, k }) => `<div class="ans ${COLORS[k]} ${cls(k)}"><span class="shape">${sym(k)}</span><span>${esc(a)}</span></div>`).join('')}</div>
+    </div>`;
+  }
+  fitStage();
+}
+function fitStage(){
+  const w = $('#edStageWrap'), st = $('#edStage'); if (!w || !st) return;
+  const bw = E.view === 'host' ? 1280 : 390, bh = E.view === 'host' ? 800 : 780;
+  const sc = Math.min((w.clientWidth - 8) / bw, (w.clientHeight - 8) / bh, 1);
+  st.style.width = bw + 'px'; st.style.height = bh + 'px'; st.style.transform = `scale(${sc})`;
+  w.style.setProperty('--sw', bw * sc + 'px'); w.style.setProperty('--sh', bh * sc + 'px');
+}
+window.addEventListener('resize', () => { if ($('#editor')) fitStage(); });
+
+function refreshSoft(){
+  // aktualisiert Liste, Warnungen und Vorschau, ohne die Eingabefelder neu zu zeichnen
+  const x = E.quiz.questions[E.sel];
+  const li = $(`#edItems li[data-i="${E.sel}"]`); if (li) li.outerHTML = listItem(x, E.sel);
+  bindList();
+  const w = $('#edWarn'); if (w) w.innerHTML = qWarnings(x).map(m => `<span>! ${esc(m)}</span>`).join('');
+  const c = $('#edQc'); if (c) { c.textContent = t('chars', x.q.length, 120); c.classList.toggle('over', x.q.length > 120); }
+  renderPreview(); draftSave();
+}
+function msg(m){ const el = $('#edMsg'); if (el) el.textContent = m; }
+
+function bindList(){
+  let dragFrom = null;
+  document.querySelectorAll('#edItems li').forEach(li => {
+    li.onclick = () => { E.sel = +li.dataset.i; renderEditor(); };
+    li.ondragstart = e => { dragFrom = +li.dataset.i; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', li.dataset.i); } catch(err){} };
+    li.ondragover = e => { e.preventDefault(); li.classList.add('over'); };
+    li.ondragleave = () => li.classList.remove('over');
+    li.ondrop = e => {
+      e.preventDefault(); const to = +li.dataset.i; const from = dragFrom ?? +e.dataTransfer.getData('text/plain');
+      if (from === to || isNaN(from)) return;
+      const qs = E.quiz.questions, [m] = qs.splice(from, 1); qs.splice(to, 0, m);
+      E.sel = to; draftSave(); renderEditor();
+    };
+  });
+}
+function bindEditor(){
+  const qz = E.quiz, x = qz.questions[E.sel];
+  const on = (id, ev, fn) => { const el = $(id); if (el) el[ev] = fn; };
+  on('#edClose', 'onclick', closeEditor);
+  $('#editor').onclick = e => { if (e.target.id === 'editor') closeEditor(); };
+  on('#edTitle', 'oninput', e => { qz.title = e.target.value; draftSave(); });
+  on('#edDefTime', 'onchange', e => { qz.time = Math.max(5, Math.min(240, +e.target.value || 20)); draftSave(); });
+  bindList();
+  on('#edAddQ', 'onclick', () => { qz.questions.push(blankQ()); E.sel = qz.questions.length - 1; renderEditor(); $('#edQ')?.focus(); draftSave(); });
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { E.view = b.dataset.v; renderEditor(); });
+  on('#edSol', 'onchange', e => { E.sol = e.target.checked; renderPreview(); });
+  if (!x) return;
+  on('#edQ', 'oninput', e => { x.q = e.target.value; refreshSoft(); });
+  document.querySelectorAll('.edans input[data-a]').forEach(inp => inp.oninput = () => { x.answers[+inp.dataset.a] = inp.value; refreshSoft(); });
+  document.querySelectorAll('.edans [data-c]').forEach(b => b.onclick = () => {
+    const k = +b.dataset.c, has = x.correct.includes(k);
+    if (has && x.correct.length === 1) return;
+    x.correct = has ? x.correct.filter(c => c !== k) : [...x.correct, k].sort();
+    b.classList.toggle('on', !has); refreshSoft();
+  });
+  document.querySelectorAll('.edans [data-r]').forEach(b => b.onclick = () => {
+    const k = +b.dataset.r; x.answers.splice(k, 1);
+    x.correct = x.correct.filter(c => c !== k).map(c => c > k ? c - 1 : c); if (!x.correct.length) x.correct = [0];
+    renderEditor(); draftSave();
+  });
+  on('#edAddA', 'onclick', () => { x.answers.push(''); renderEditor(); document.querySelector(`.edans input[data-a="${x.answers.length - 1}"]`)?.focus(); draftSave(); });
+  on('#edTF', 'onclick', () => { x.answers = [...t('tfAnswers')]; x.correct = [0]; renderEditor(); draftSave(); });
+  on('#edTime', 'oninput', e => { x.time = +e.target.value; $('#edTv').textContent = x.time; refreshSoft(); });
+  on('#edUp', 'onclick', () => { const q = qz.questions; [q[E.sel - 1], q[E.sel]] = [q[E.sel], q[E.sel - 1]]; E.sel--; renderEditor(); draftSave(); });
+  on('#edDown', 'onclick', () => { const q = qz.questions; [q[E.sel + 1], q[E.sel]] = [q[E.sel], q[E.sel + 1]]; E.sel++; renderEditor(); draftSave(); });
+  on('#edDup', 'onclick', () => { qz.questions.splice(E.sel + 1, 0, JSON.parse(JSON.stringify(x))); E.sel++; renderEditor(); draftSave(); });
+  on('#edDel', 'onclick', e => {
+    const b = e.currentTarget;
+    if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = t('sure'); b.classList.add('armed'); return; }
+    qz.questions.splice(E.sel, 1); E.sel = Math.max(0, E.sel - 1); renderEditor(); draftSave();
+  });
+  const doSearch = async () => {
+    const term = $('#edImgQ').value.trim(); x.imgq = term; if (!term) return;
+    const b = $('#edImgS'); b.textContent = t('searching'); b.disabled = true;
+    const url = await findImage(term);
+    if (!$('#editor')) return;
+    if (url) { x.img = url; renderEditor(); } else { b.textContent = t('search'); b.disabled = false; msg(t('noImg')); }
+    draftSave();
+  };
+  on('#edImgS', 'onclick', doSearch);
+  on('#edImgQ', 'onkeydown', e => { if (e.key === 'Enter') doSearch(); });
+  on('#edImgQ', 'oninput', e => { x.imgq = e.target.value; refreshSoft(); });
+  on('#edImgU', 'onchange', e => { x.img = e.target.value.trim(); renderEditor(); draftSave(); });
+  on('#edImgX', 'onclick', () => { x.img = ''; x.imgq = ''; renderEditor(); draftSave(); });
+
+  on('#edImport', 'onchange', e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(txt => { try { E.quiz = toEditable(parseJsonLoose(txt)); if (!E.quiz.questions.length) E.quiz.questions.push(blankQ()); E.sel = 0; renderEditor(); draftSave(); } catch(err){ msg(t('error') + err.message); } });
+  });
+  on('#edExport', 'onclick', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(cleanQuiz(), null, 2)], { type: 'application/json' }));
+    a.download = (qz.title.trim() || 'quiz').replace(/[^\w\- ]+/g, '') + '.json'; a.click();
+  });
+  const firstBad = () => qz.questions.findIndex(q => qWarnings(q).length);
+  on('#edLink', 'onclick', async () => {
+    const bad = firstBad(); if (bad >= 0) { E.sel = bad; renderEditor(); return msg(t('fixFirst', bad + 1)); }
+    const link = baseUrl() + '#quiz=' + await encodeQuiz(cleanQuiz());
+    try { await navigator.clipboard.writeText(link); msg(t('copied')); } catch(err){ msg(link); }
+  });
+  on('#edNew', 'onclick', e => {
+    const b = e.currentTarget;
+    if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = t('sure'); return; }
+    E.quiz = { title: '', time: 20, questions: [blankQ()] }; E.sel = 0; renderEditor(); draftSave();
+  });
+  on('#edPlay', 'onclick', () => {
+    const bad = firstBad(); if (bad >= 0) { E.sel = bad; renderEditor(); return msg(t('fixFirst', bad + 1)); }
+    const q = cleanQuiz(); closeEditor(false); prepareQuiz(normalizeQuiz(q), false, true);
+  });
 }
 
 /* ====== Quiz laden & Bilder ====== */
@@ -667,7 +1206,7 @@ function parseJsonLoose(txt){
   try { return JSON.parse(txt); } catch(e){}
   const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
   if (a >= 0 && b > a) return JSON.parse(txt.slice(a, b + 1));
-  throw new Error('Keine gültige JSON-Antwort gefunden.');
+  throw new Error(t('eJson'));
 }
 
 /* --- Bilder über Wikipedia/Wikimedia finden (echte, existierende URLs) --- */
@@ -683,17 +1222,20 @@ async function findImage(term){
   } catch(e){}
   return '';
 }
-async function prepareQuiz(quiz){
+async function prepareQuiz(quiz, edit = false, host = false){
   const todo = quiz.questions.filter(q => !q.img && q.imgq);
   if (todo.length) {
-    app.innerHTML = spinner(`Suche ${todo.length} Bilder…`);
+    app.innerHTML = spinner(t('searchImg', todo.length));
     await Promise.all(todo.map(async q => { q.img = await findImage(q.imgq); }));
   }
   quiz.questions.forEach(q => delete q.imgq);
+  if (host) return startHosting(quiz);
   renderHostSetup(quiz);
+  if (edit) openEditor(quiz);
 }
 
 
+AVATAR = avLoad();
 /* ====== Start ====== */
 (async function init(){
   const params = new URLSearchParams(location.search);
@@ -702,8 +1244,8 @@ async function prepareQuiz(quiz){
   const hash = new URLSearchParams(location.hash.slice(1));
   try {
     if (hash.get('quiz')) return renderHostSetup(normalizeQuiz(await decodeQuiz(hash.get('quiz'))));
-    if (params.get('quiz')) { const r = await fetch(params.get('quiz')); return prepareQuiz(normalizeQuiz(await r.json())); }
-  } catch(e){ renderHome(); $('#qerr').textContent = 'Quiz aus dem Link konnte nicht geladen werden: ' + e.message; return; }
+    if (params.get('quiz')) { const r = await fetch(params.get('quiz')); return prepareQuiz(normalizeQuiz(await r.json()), true); }
+  } catch(e){ renderHome(); $('#qerr').textContent = t('linkFail') + e.message; return; }
   renderHome();
 })();
 </script>

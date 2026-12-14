@@ -32,6 +32,14 @@ Text vor oder nach dem JSON und Markdown-Codeblöcke stören nicht.
 **Bilder:** Statt einer Bild-URL kann eine Frage `image_search` mit einem englischen Wikipedia-Artikeltitel enthalten.
 Die Seite holt dann automatisch ein echtes Bild von Wikipedia. KIs erfinden Bild-URLs sonst häufig.
 
+## Weitere Funktionen
+
+- **Sprache:** Umschalter DE | EN oben rechts. Auf Englisch heißt die Seite „QuizQuarry“.
+- **Quiz-Editor:** „✎ Quiz-Editor“ öffnet ein großes Fenster mit Fragenliste, Bearbeitung und Live-Vorschau
+  (Beamer/Handy). Geladene JSON-Quizze und Gemini-Quizze öffnen automatisch im Editor. Entwürfe werden im Browser gespeichert.
+- **Avatare:** Spieler gestalten beim Beitreten einen Avatar (DiceBear-Stil „Adventurer“ von Lisa Wischofsky,
+  CC BY 4.0) mit Farbreglern für Hintergrund, Haare und Haut sowie maskulin/feminin.
+
 ## Quiz-Format
 
 ```json
