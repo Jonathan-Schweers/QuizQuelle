@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101828">
+<title>QuizLive</title>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#101828;--card:#22304d;--line:#34446a;--fg:#f4f6fb;--muted:#9aa6bf;--accent:#7c5cff;--red:#e5484d;--blue:#2f7de1;--yellow:#d99a0b;--green:#2ea44f}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 20% 0%,#2a2060,var(--bg) 60%) fixed;color:var(--fg);min-height:100vh}
+#app{min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{margin:0}
+.logo{font-size:2.6rem;font-weight:900;letter-spacing:-.02em;margin:.6em 0;text-align:center}.logo span{color:var(--accent)}
+.home{max-width:920px;margin:0 auto;padding:1rem;width:100%}
+.cards{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--card);border-radius:16px;padding:1.25rem;display:flex;flex-direction:column;gap:.75rem;box-shadow:0 10px 30px #0004}
+input,textarea{font:inherit;padding:.8rem 1rem;border-radius:10px;border:2px solid var(--line);background:#141d31;color:var(--fg);width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+#jcode{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:1.4rem;text-align:center}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.85rem;resize:vertical}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:.8rem 1.2rem;background:var(--accent);color:#fff;cursor:pointer;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}.btn.ghost{background:transparent;border:2px solid var(--line)}.btn.big{font-size:1.15rem;padding:1rem 1.4rem}
+.file{display:block;text-align:center;padding:.8rem;border:2px dashed var(--line);border-radius:10px;cursor:pointer;color:var(--muted)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}.row>*{flex:1}
+.err{color:#ff8a8a;margin:0;min-height:1em;font-size:.9rem}.muted{color:var(--muted)}.small{font-size:.85rem}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;gap:1rem}
+.spinner{width:48px;height:48px;border:5px solid #fff3;border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.thumb{max-height:70px;max-width:120px;border-radius:6px;margin:.25rem 0}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem}.tab{font:inherit;font-weight:700;padding:.5rem .8rem;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}.tab.on{background:var(--accent);border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem}label.f{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;color:var(--muted)}select{font:inherit;padding:.8rem;border-radius:10px;border:2px solid var(--line);background:#141d31;color:var(--fg)}
+.chk{display:flex;align-items:center;gap:.5rem;color:var(--fg)}.chk input{width:auto}
+a{color:#b7a6ff}.okt{color:#7ee2a0}
+.qlist{margin:0;padding-left:1.4rem;max-height:40vh;overflow:auto;color:var(--muted)}.qlist li{margin:.25rem 0}
+.status{position:fixed;bottom:.6rem;right:.8rem;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;z-index:5}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green)}.dot.off{background:var(--red)}
+/* host */
+.host{flex:1;display:flex;flex-direction:column;padding:1.5rem 2rem;gap:1.25rem;max-width:1400px;margin:0 auto;width:100%}
+.joinbar{display:flex;align-items:center;justify-content:space-between;gap:2rem;background:var(--card);border-radius:20px;padding:1.5rem 2rem;flex-wrap:wrap}
+.code{font-size:clamp(3rem,8vw,6rem);font-weight:900;letter-spacing:.12em;line-height:1.05}
+.url{font-size:1.3rem;font-weight:700;word-break:break-all}
+.qr img{width:210px;height:210px;background:#fff;border-radius:12px;padding:6px;image-rendering:pixelated;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;align-content:flex-start;flex:1}.chip{background:#ffffff1c;padding:.5rem 1rem;border-radius:999px;font-weight:700;animation:pop .3s}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.bigtitle{font-size:clamp(1.6rem,3.5vw,2.8rem);font-weight:800;text-align:center}
+.qtop{display:flex;justify-content:space-between;color:var(--muted);font-weight:700}
+.qtext{font-size:clamp(1.4rem,3.4vw,2.8rem);text-align:center;background:#fff;color:#111;border-radius:16px;padding:1rem 1.5rem;font-weight:800}
+.qimg{max-height:32vh;max-width:100%;object-fit:contain;align-self:center;border-radius:12px}
+.timerwrap{display:flex;align-items:center;gap:1rem}
+.timer{font-size:2rem;font-weight:900;background:var(--accent);border-radius:50%;width:4.2rem;height:4.2rem;display:grid;place-items:center;flex:none}
+.bar{flex:1;height:12px;background:#ffffff1a;border-radius:99px;overflow:hidden}.bar>div{height:100%;background:var(--accent);transition:width .2s linear;width:100%}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ans{border-radius:14px;padding:1rem 1.25rem;font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:1rem;min-height:5rem;color:#fff;border:0;font-family:inherit;text-align:left;transition:opacity .3s}
+.ans .shape{font-size:1.5em;opacity:.9;flex:none}.ans .cnt{margin-left:auto;font-size:1.3em}
+.ans.dim{opacity:.3}.ans.ok{outline:5px solid #fff;outline-offset:-5px}
+.red{background:var(--red)}.blue{background:var(--blue)}.yellow{background:var(--yellow)}.green{background:var(--green)}
+.controls{display:flex;justify-content:flex-end;gap:.75rem;flex-wrap:wrap}
+.lb{display:flex;flex-direction:column;gap:.6rem;max-width:820px;width:100%;margin:0 auto}
+.lbrow{display:flex;align-items:center;gap:1rem;background:var(--card);border-radius:12px;padding:.9rem 1.25rem;font-size:1.35rem;font-weight:700;animation:pop .3s backwards}
+.lbrow .pos{width:2.2ch;color:var(--muted)}.lbrow .nm{flex:1;word-break:break-word}.lbrow .plus{color:#7ee2a0;font-size:1rem}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin-top:1rem}
+.pod{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:min(30%,220px)}
+.pod .blk{width:100%;border-radius:12px 12px 0 0;display:grid;place-items:center;font-size:2.5rem;font-weight:900}
+.p1 .blk{height:200px;background:#d4a72c}.p2 .blk{height:150px;background:#8d99b3}.p3 .blk{height:110px;background:#b0703a}
+.pod .nm{font-weight:800;font-size:1.25rem;text-align:center;word-break:break-word}
+table.res{border-collapse:collapse;width:100%;max-width:820px;margin:0 auto}table.res td,table.res th{padding:.4rem .6rem;border-bottom:1px solid var(--line);text-align:left}
+/* player */
+.player{flex:1;display:flex;flex-direction:column;padding:1rem;gap:1rem;max-width:640px;margin:0 auto;width:100%}
+.player .ans{min-height:6.5rem;font-size:1.05rem;cursor:pointer;flex-direction:column;justify-content:center;text-align:center;gap:.35rem}
+.player .answers{flex:1;align-content:stretch}
+.ptext{font-size:1.25rem;font-weight:800;text-align:center}
+.ptimer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:700}
+.result{border-radius:20px;padding:1.6rem;font-size:1.8rem;font-weight:900;width:100%}
+.result.ok{background:var(--green)}.result.no{background:var(--red)}.result.none{background:var(--line)}
+.bigicon{font-size:4rem;line-height:1}
+.pname{position:fixed;bottom:.6rem;left:.8rem;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ====== Konfiguration ====== */
+// Öffentliche MQTT-Broker (WebSocket). Die erste Ziffer des Raum-Codes sagt, welcher benutzt wird.
+const BROKERS = [
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://test.mosquitto.org:8081'
+];
+const NS = 'quizlive-v1';                         // Topic-Präfix
+const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // ohne 0/O/1/I
+const COLORS = ['red','blue','yellow','green'];
+const SHAPES = ['▲','◆','●','■'];
+const DEMO = {
+  title: 'Demo-Quiz',
+  questions: [
+    { q: 'Wie viele Bundesländer hat Deutschland?', answers: ['14','15','16','17'], correct: 2, time: 20 },
+    { q: 'Welcher Planet ist der Sonne am nächsten?', answers: ['Venus','Merkur','Mars','Erde'], correct: 1, time: 15 },
+    { q: 'HTML ist eine Programmiersprache.', answers: ['Richtig','Falsch'], correct: 1, time: 10 },
+    { q: 'Welche dieser Zahlen sind Primzahlen?', answers: ['9','11','15','13'], correct: [1,3], time: 20 }
+  ]
+};
+
+/* ====== Helfer ====== */
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = (n, a = ALPH) => [...crypto.getRandomValues(new Uint8Array(n))].map(x => a[x % a.length]).join('');
+const store = {
+  get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
+};
+const topic = (code, side) => `${NS}/${code}/${side}`;
+const baseUrl = () => location.origin + location.pathname;
+const spinner = t => `<div class="center"><div class="spinner"></div><p>${esc(t)}</p></div>`;
+let tick = null;
+function setTick(fn, ms = 200){ clearInterval(tick); tick = fn ? setInterval(fn, ms) : null; if (fn) fn(); }
+
+function b64u(buf){ let s=''; for (let i=0;i<buf.length;i+=0x8000) s += String.fromCharCode.apply(null, buf.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64u(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const b=atob(s); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+async function encodeQuiz(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  const out = new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')));
+  return b64u(new Uint8Array(await out.arrayBuffer()));
+}
+async function decodeQuiz(s){
+  const out = new Response(new Blob([unb64u(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw')));
+  return JSON.parse(await out.text());
+}
+
+function normalizeQuiz(q){
+  if (!q || !Array.isArray(q.questions) || !q.questions.length) throw new Error('Das Quiz braucht ein Array "questions".');
+  return {
+    title: String(q.title || 'Quiz'),
+    questions: q.questions.map((x, i) => {
+      const answers = (x.answers || []).map(String).slice(0, 4);
+      if (answers.length < 2) throw new Error(`Frage ${i+1}: mindestens 2 Antworten nötig.`);
+      let c = Array.isArray(x.correct) ? x.correct : [x.correct];
+      c = c.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < answers.length);
+      if (!c.length) throw new Error(`Frage ${i+1}: "correct" fehlt oder ist ungültig (Index ab 0).`);
+      return {
+        q: String(x.q || x.question || ''),
+        answers, correct: c,
+        time: Math.max(5, Math.min(240, Number(x.time) || Number(q.time) || 20)),
+        img: String(x.img || x.image || ''),
+        imgq: String(x.image_search || '')
+      };
+    })
+  };
+}
+
+function connectBroker(i){
+  return new Promise((res, rej) => {
+    if (typeof mqtt === 'undefined') return rej(new Error('MQTT-Bibliothek nicht geladen'));
+    const c = mqtt.connect(BROKERS[i], { clientId: 'ql_' + rnd(12), clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30 });
+    const t = setTimeout(() => { try { c.end(true); } catch(e){} rej(new Error('Zeitüberschreitung')); }, 9000);
+    c.once('connect', () => { clearTimeout(t); res(c); });
+  });
+}
+function statusBadge(){ return `<div class="status"><span class="dot" id="dot"></span><span id="dotlbl">verbunden</span></div>`; }
+function setConn(ok){ const d=$('#dot'), l=$('#dotlbl'); if(d) d.classList.toggle('off', !ok); if(l) l.textContent = ok ? 'verbunden' : 'verbinde neu…'; }
+
+/* ====== Startseite ====== */
+function renderHome(prefCode = '', msg = ''){
+  setTick(null);
+  app.innerHTML = `<div class="home">
+    <h1 class="logo">Quiz<span>Live</span></h1>
+    <div class="cards">
+      <section class="card"><h2>Mitspielen</h2>
+        <input id="jcode" placeholder="Raum-Code" maxlength="6" value="${esc(prefCode)}" autocomplete="off" autocapitalize="characters">
+        <input id="jname" placeholder="Dein Name" maxlength="20" value="${esc(store.get('ql_name') || '')}" autocomplete="nickname">
+        <button id="jbtn" class="btn big">Beitreten</button>
+        <p id="jerr" class="err">${esc(msg)}</p>
+      </section>
+      ${prefCode ? '' : `<section class="card"><h2>Quiz hosten</h2>
+        <button id="qai" class="btn big">✨ Quiz mit KI erstellen</button>
+        <label class="file">Quiz-Datei (.json) wählen<input type="file" id="qfile" accept=".json,application/json" hidden></label>
+        <textarea id="qtext" placeholder='oder JSON hier einfügen: {"title":"…","questions":[…]}'></textarea>
+        <div class="row"><button id="qload" class="btn ghost">JSON laden</button><button id="qdemo" class="btn ghost">Demo-Quiz</button></div>
+        <p id="qerr" class="err"></p>
+      </section>`}
+    </div></div>`;
+  const doJoin = () => {
+    const code = $('#jcode').value.trim().toUpperCase(), name = $('#jname').value.trim();
+    if (!/^[0-9][A-Z2-9]{5}$/.test(code) || +code[0] >= BROKERS.length) return $('#jerr').textContent = 'Der Code hat 6 Zeichen und beginnt mit einer Ziffer.';
+    if (!name) return $('#jerr').textContent = 'Bitte gib einen Namen ein.';
+    joinGame(code, name);
+  };
+  $('#jbtn').onclick = doJoin;
+  $('#jname').onkeydown = $('#jcode').onkeydown = e => { if (e.key === 'Enter') doJoin(); };
+  (prefCode ? $('#jname') : $('#jcode')).focus();
+  if (prefCode) return;
+  const load = txt => { try { prepareQuiz(normalizeQuiz(parseJsonLoose(txt))); } catch(e){ $('#qerr').textContent = 'Fehler: ' + e.message; } };
+  $('#qai').onclick = () => renderGenerator();
+  $('#qload').onclick = () => load($('#qtext').value);
+  $('#qdemo').onclick = () => renderHostSetup(normalizeQuiz(DEMO));
+  $('#qfile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(load); };
+}
+
+/* ====== Host ====== */
+function renderHostSetup(quiz){
+  setTick(null);
+  app.innerHTML = `<div class="home">
+    <h1 class="logo">Quiz<span>Live</span></h1>
+    <section class="card">
+      <h2>${esc(quiz.title)}</h2>
+      <p class="muted">${quiz.questions.length} Fragen</p>
+      <ol class="qlist">${quiz.questions.map(q => `<li>${esc(q.q)}${q.img ? `<br><img class="thumb" src="${esc(q.img)}" alt="" loading="lazy">` : ''}</li>`).join('')}</ol>
+      <button id="hstart" class="btn big">Lobby öffnen</button>
+      <div class="row"><button id="hlink" class="btn ghost">Host-Link für dieses Quiz erzeugen</button><button id="hback" class="btn ghost">Anderes Quiz</button></div>
+      <input id="hlinkout" readonly hidden>
+      <p class="muted small" id="hlinkhint" hidden>Mit diesem Link öffnest du genau dieses Quiz später wieder – das Quiz steckt im Link selbst.</p>
+    </section></div>`;
+  $('#hstart').onclick = () => startHosting(quiz);
+  $('#hback').onclick = () => { history.replaceState(null, '', baseUrl()); renderHome(); };
+  $('#hlink').onclick = async () => {
+    const link = baseUrl() + '#quiz=' + await encodeQuiz(quiz);
+    const o = $('#hlinkout'); o.hidden = false; o.value = link; o.select(); $('#hlinkhint').hidden = false;
+    try { await navigator.clipboard.writeText(link); $('#hlink').textContent = 'Kopiert ✓'; } catch(e){}
+  };
+}
+
+let H = null;
+async function startHosting(quiz){
+  app.innerHTML = spinner('Verbinde mit dem Server…');
+  let client = null, bi;
+  for (bi = 0; bi < BROKERS.length; bi++) { try { client = await connectBroker(bi); break; } catch(e){} }
+  if (!client) {
+    app.innerHTML = `<div class="center"><h2>Keine Verbindung</h2><p class="muted">Keiner der Quiz-Server war erreichbar. Prüfe die Internetverbindung oder ob ein Firmen-/Schulnetz WebSockets blockiert.</p><button class="btn" onclick="location.reload()">Nochmal</button></div>`;
+    return;
+  }
+  const code = bi + rnd(5);
+  H = { quiz, code, client, players: new Map(), qi: -1, phase: 'lobby', qStart: 0, qEnd: 0, timer: null, last: null };
+  client.subscribe(topic(code, 'p'), { qos: 1 });
+  client.on('message', (t, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch(e){ return; } hostMsg(m); });
+  client.on('offline', () => setConn(false));
+  client.on('reconnect', () => setConn(false));
+  client.on('connect', () => { setConn(true); if (H.last) hpub(H.last); });
+  window.addEventListener('beforeunload', e => { if (H && H.phase !== 'end' && H.players.size) { e.preventDefault(); e.returnValue = ''; } });
+  hpub(lobbyMsg());
+  hostLobby();
+}
+function hpub(m, retain = true){
+  if (retain) H.last = m;
+  H.client.publish(topic(H.code, 'h'), JSON.stringify(m), { qos: 1, retain });
+}
+const cur = () => H.quiz.questions[H.qi];
+const ranked = () => [...H.players.values()].sort((a, b) => b.score - a.score);
+const answeredCount = () => [...H.players.values()].filter(p => p.ans[H.qi]).length;
+const lobbyMsg = () => ({ t: 'lobby', title: H.quiz.title, players: [...H.players.values()].map(p => p.name) });
+const questionMsg = () => { const Q = cur(); return { t: 'q', qi: H.qi, n: H.quiz.questions.length, q: Q.q, answers: Q.answers, img: Q.img, time: Q.time, left: Math.max(0, (H.qEnd - Date.now()) / 1000) }; };
+function uniqueName(name){
+  const taken = new Set([...H.players.values()].map(p => p.name.toLowerCase()));
+  let n = name, k = 2; while (taken.has(n.toLowerCase())) n = `${name} ${k++}`; return n;
+}
+function hostMsg(m){
+  if (!m || typeof m.id !== 'string') return;
+  const id = m.id.slice(0, 40);
+  if (m.t === 'join') {
+    let p = H.players.get(id);
+    if (!p) {
+      const name = uniqueName(String(m.name || '').trim().slice(0, 20) || 'Spieler');
+      p = { id, name, score: 0, correct: 0, last: 0, ans: {} };
+      H.players.set(id, p);
+    }
+    hpub({ t: 'ack', id, name: p.name }, false);
+    if (H.phase === 'lobby') { hpub(lobbyMsg()); hostLobby(); }
+    else if (H.phase === 'question') { hpub(questionMsg()); updateAnswered(); }
+    else if (H.last) hpub(H.last);
+  } else if (m.t === 'a' && H.phase === 'question' && m.qi === H.qi) {
+    const p = H.players.get(id); if (!p || p.ans[H.qi]) return;
+    const a = Number(m.a); if (!(Number.isInteger(a) && a >= 0 && a < cur().answers.length)) return;
+    p.ans[H.qi] = { a, ms: Date.now() - H.qStart };
+    updateAnswered();
+    if (answeredCount() >= H.players.size) endQuestion();
+  }
+}
+function updateAnswered(){ const el = $('#hans'); if (el) el.textContent = `${answeredCount()} / ${H.players.size} Antworten`; }
+
+function hostLobby(){
+  const url = baseUrl() + '?join=' + H.code;
+  let qrImg = '';
+  if (typeof qrcode !== 'undefined') { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); qrImg = `<img alt="QR-Code" src="${qr.createDataURL(6, 2)}">`; }
+  const n = H.players.size;
+  app.innerHTML = `${statusBadge()}<div class="host">
+    <header class="joinbar">
+      <div><div class="muted">Öffne</div><div class="url">${esc(baseUrl().replace(/^https?:\/\//, ''))}</div>
+      <div class="muted" style="margin-top:.6rem">und gib den Code ein</div><div class="code">${H.code}</div></div>
+      <div class="qr">${qrImg}</div>
+    </header>
+    <h2 class="bigtitle">${esc(H.quiz.title)}</h2>
+    <div class="qtop"><span>${n} ${n === 1 ? 'Spieler' : 'Spieler'} in der Lobby</span><button class="btn ghost" id="hcopy">Beitritts-Link kopieren</button></div>
+    <div class="chips">${[...H.players.values()].map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<span class="muted">Warte auf Spieler…</span>'}</div>
+    <div class="controls"><button class="btn big" id="hgo" ${n ? '' : 'disabled'}>Quiz starten ▶</button></div>
+  </div>`;
+  $('#hgo').onclick = () => startQuestion(0);
+  $('#hcopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#hcopy').textContent = 'Kopiert ✓'; } catch(e){ $('#hcopy').textContent = url; } };
+}
+
+function startQuestion(i){
+  H.qi = i; H.phase = 'question';
+  const Q = cur();
+  H.qStart = Date.now(); H.qEnd = H.qStart + Q.time * 1000;
+  hpub(questionMsg());
+  app.innerHTML = `${statusBadge()}<div class="host">
+    <div class="qtop"><span>Frage ${i + 1} / ${H.quiz.questions.length}</span><span id="hans"></span></div>
+    <div class="qtext">${esc(Q.q)}</div>
+    ${Q.img ? `<img class="qimg" src="${esc(Q.img)}" alt="">` : ''}
+    <div class="timerwrap"><div class="timer" id="htime">${Q.time}</div><div class="bar"><div id="hbar"></div></div></div>
+    <div class="answers">${Q.answers.map((a, k) => `<div class="ans ${COLORS[k]}"><span class="shape">${SHAPES[k]}</span><span>${esc(a)}</span></div>`).join('')}</div>
+    <div class="controls"><button class="btn ghost" id="hskip">Jetzt auflösen</button></div>
+  </div>`;
+  updateAnswered();
+  $('#hskip').onclick = endQuestion;
+  setTick(() => {
+    const left = (H.qEnd - Date.now()) / 1000;
+    const t = $('#htime'), b = $('#hbar');
+    if (t) t.textContent = Math.max(0, Math.ceil(left));
+    if (b) b.style.width = Math.max(0, left / Q.time * 100) + '%';
+    if (left <= 0) endQuestion();
+  });
+}
+
+function endQuestion(){
+  if (H.phase !== 'question') return;
+  setTick(null); H.phase = 'reveal';
+  const Q = cur(), counts = Q.answers.map(() => 0), res = {};
+  for (const p of H.players.values()) {
+    const a = p.ans[H.qi]; let c = null, pts = 0;
+    if (a) {
+      counts[a.a]++; c = Q.correct.includes(a.a);
+      if (c) { pts = Math.round(1000 * (1 - Math.min(1, a.ms / (Q.time * 1000)) / 2)); p.correct++; }
+    }
+    p.score += pts; p.last = pts;
+    res[p.id] = { c, p: pts, s: p.score };
+  }
+  ranked().forEach((p, i) => res[p.id].r = i + 1);
+  hpub({ t: 'r', qi: H.qi, n: H.quiz.questions.length, correct: Q.correct, answers: Q.answers, res, total: H.players.size });
+  app.innerHTML = `${statusBadge()}<div class="host">
+    <div class="qtop"><span>Frage ${H.qi + 1} / ${H.quiz.questions.length}</span><span>${answeredCount()} / ${H.players.size} Antworten</span></div>
+    <div class="qtext">${esc(Q.q)}</div>
+    <div class="answers">${Q.answers.map((a, k) => `<div class="ans ${COLORS[k]} ${Q.correct.includes(k) ? 'ok' : 'dim'}">
+      <span class="shape">${Q.correct.includes(k) ? '✓' : SHAPES[k]}</span><span>${esc(a)}</span><span class="cnt">${counts[k]}</span></div>`).join('')}</div>
+    <div class="controls"><button class="btn big" id="hnext">Rangliste ▶</button></div>
+  </div>`;
+  $('#hnext').onclick = hostLeaderboard;
+}
+
+function hostLeaderboard(){
+  H.phase = 'board';
+  const last = H.qi >= H.quiz.questions.length - 1;
+  app.innerHTML = `${statusBadge()}<div class="host">
+    <h2 class="bigtitle">Rangliste</h2>
+    <div class="lb">${ranked().slice(0, 5).map((p, i) => `<div class="lbrow" style="animation-delay:${i * 80}ms"><span class="pos">${i + 1}</span><span class="nm">${esc(p.name)}</span>${p.last ? `<span class="plus">+${p.last}</span>` : ''}<span>${p.score}</span></div>`).join('')}</div>
+    <div class="controls"><button class="btn big" id="hnext">${last ? 'Endergebnis 🏆' : 'Nächste Frage ▶'}</button></div>
+  </div>`;
+  $('#hnext').onclick = () => last ? finish() : startQuestion(H.qi + 1);
+}
+
+function finish(){
+  H.phase = 'end';
+  const r = ranked(), res = {};
+  r.forEach((p, i) => res[p.id] = { r: i + 1, s: p.score });
+  hpub({ t: 'end', podium: r.slice(0, 3).map(p => ({ name: p.name, score: p.score })), res, total: r.length });
+  setTimeout(() => H.client.publish(topic(H.code, 'h'), '', { qos: 1, retain: true }), 60000); // gespeicherten Zustand am Server löschen
+  const pod = (p, k) => p ? `<div class="pod p${k}"><div class="nm">${esc(p.name)}</div><div class="muted">${p.score}</div><div class="blk">${k}</div></div>` : '';
+  app.innerHTML = `${statusBadge()}<div class="host">
+    <h2 class="bigtitle">🏆 ${esc(H.quiz.title)}</h2>
+    <div class="podium">${pod(r[1], 2)}${pod(r[0], 1)}${pod(r[2], 3)}</div>
+    <table class="res"><tr><th>#</th><th>Name</th><th>Richtig</th><th>Punkte</th></tr>
+      ${r.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${p.correct} / ${H.quiz.questions.length}</td><td>${p.score}</td></tr>`).join('')}</table>
+    <div class="controls"><button class="btn ghost" id="hcsv">Ergebnisse als CSV</button><button class="btn" id="hagain">Neues Spiel</button></div>
+  </div>`;
+  $('#hcsv').onclick = () => {
+    const rows = [['Platz','Name','Richtig','Punkte'], ...r.map((p, i) => [i + 1, p.name, p.correct, p.score])];
+    const csv = '﻿' + rows.map(x => x.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = H.quiz.title.replace(/[^\w\- ]+/g, '') + ' Ergebnisse.csv'; a.click();
+  };
+  $('#hagain').onclick = () => { H.client.publish(topic(H.code, 'h'), '', { qos: 1, retain: true }); const q = H.quiz; H.client.end(); H = null; renderHostSetup(q); };
+}
+
+/* ====== Spieler ====== */
+let P = null;
+async function joinGame(code, name){
+  store.set('ql_name', name);
+  let id = store.get('ql_id_' + code); if (!id) { id = rnd(12); store.set('ql_id_' + code, id); }
+  app.innerHTML = spinner('Verbinde…');
+  let client;
+  try { client = await connectBroker(+code[0]); }
+  catch(e){ return renderHome(code, 'Keine Verbindung zum Quiz-Server. Internet prüfen und nochmal versuchen.'); }
+  P = { code, name, id, client, qi: -1, acked: false, state: null, title: '' };
+  client.subscribe(topic(code, 'h'), { qos: 1 });
+  client.on('message', (t, buf) => { const s = buf.toString(); if (!s) return; let m; try { m = JSON.parse(s); } catch(e){ return; } playerMsg(m); });
+  const send = () => client.publish(topic(code, 'p'), JSON.stringify({ t: 'join', id, name }), { qos: 1 });
+  client.on('offline', () => setConn(false));
+  client.on('reconnect', () => setConn(false));
+  client.on('connect', () => { setConn(true); send(); });
+  send();
+  let tries = 0;
+  const jt = setInterval(() => {
+    if (P.acked) return clearInterval(jt);
+    send();
+    if (++tries === 3) { const h = $('#jwait'); if (h) h.textContent = 'Noch keine Antwort vom Host … stimmt der Code? Ist die Host-Seite noch offen?'; }
+  }, 3000);
+  playerScreen(`<div class="center"><div class="spinner"></div><p id="jwait">Trete Raum ${esc(code)} bei…</p></div>`);
+}
+function playerScreen(html){ app.innerHTML = `${statusBadge()}<div class="player">${html}</div><div class="pname">${esc(P.name)}</div>`; }
+
+function playerMsg(m){
+  switch (m.t) {
+    case 'ack':
+      if (m.id !== P.id) return;
+      P.acked = true; P.name = m.name;
+      if (!P.state || P.state === 'lobby') playerLobby();
+      break;
+    case 'lobby':
+      P.state = 'lobby'; P.title = m.title; P.qi = -1;
+      if (P.acked) playerLobby();
+      break;
+    case 'q':
+      if (m.qi === P.qi && P.state === 'q') return;
+      P.qi = m.qi; P.state = 'q'; playerQuestion(m);
+      break;
+    case 'r': P.state = 'r'; playerReveal(m); break;
+    case 'end': P.state = 'end'; playerEnd(m); break;
+  }
+}
+function playerLobby(){
+  setTick(null);
+  playerScreen(`<div class="center"><div class="bigicon">✅</div><h2>Du bist drin, ${esc(P.name)}!</h2>
+    <p class="muted">${P.title ? esc(P.title) + ' – ' : ''}gleich geht's los.</p></div>`);
+}
+function playerQuestion(m){
+  const end = Date.now() + m.left * 1000;
+  playerScreen(`<div class="ptimer"><span>Frage ${m.qi + 1} / ${m.n}</span><span class="timer" id="ptime" style="width:3rem;height:3rem;font-size:1.3rem">${Math.ceil(m.left)}</span></div>
+    <div class="ptext">${esc(m.q)}</div>
+    ${m.img ? `<img class="qimg" src="${esc(m.img)}" alt="" style="max-height:25vh">` : ''}
+    <div class="answers">${m.answers.map((a, k) => `<button class="ans ${COLORS[k]}" data-k="${k}"><span class="shape">${SHAPES[k]}</span><span>${esc(a)}</span></button>`).join('')}</div>`);
+  app.querySelectorAll('.ans').forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    P.client.publish(topic(P.code, 'p'), JSON.stringify({ t: 'a', id: P.id, qi: m.qi, a: k }), { qos: 1 });
+    if (navigator.vibrate) try { navigator.vibrate(30); } catch(e){}
+    setTick(null);
+    playerScreen(`<div class="center"><div class="ans ${COLORS[k]}" style="font-size:2.5rem;width:6rem;height:6rem;justify-content:center;min-height:0">${SHAPES[k]}</div>
+      <h2>Antwort gesendet</h2><p class="muted">${esc(m.answers[k])}</p><p class="muted">Warte auf die Auflösung…</p></div>`);
+  });
+  setTick(() => { const t = $('#ptime'); const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (t) t.textContent = left;
+    if (left <= 0) { app.querySelectorAll('.player .ans').forEach(b => b.disabled = true); setTick(null); } }, 250);
+}
+function playerReveal(m){
+  setTick(null);
+  const r = m.res[P.id];
+  const right = m.correct.map(k => `${SHAPES[k]} ${esc(m.answers[k])}`).join('<br>');
+  let box;
+  if (!r) box = `<div class="result none">Du warst bei dieser Frage noch nicht dabei</div>`;
+  else if (r.c === true) box = `<div class="result ok"><div class="bigicon">✓</div>Richtig!<div style="font-size:1.2rem">+${r.p} Punkte</div></div>`;
+  else if (r.c === false) box = `<div class="result no"><div class="bigicon">✗</div>Leider falsch</div>`;
+  else box = `<div class="result none"><div class="bigicon">⏱</div>Keine Antwort</div>`;
+  playerScreen(`<div class="center">${box}
+    <p class="muted">Richtig war:<br><strong style="color:var(--fg)">${right}</strong></p>
+    ${r ? `<h2>${r.s} Punkte · Platz ${r.r} von ${m.total}</h2>` : ''}</div>`);
+}
+function playerEnd(m){
+  setTick(null);
+  const r = m.res[P.id];
+  const medal = r ? (['🥇','🥈','🥉'][r.r - 1] || '🎉') : '🎉';
+  playerScreen(`<div class="center"><div class="bigicon">${medal}</div>
+    ${r ? `<h2>Platz ${r.r} von ${m.total}</h2><p>${r.s} Punkte</p>` : '<h2>Quiz beendet</h2>'}
+    <div class="lb">${m.podium.map((p, i) => `<div class="lbrow"><span class="pos">${i + 1}</span><span class="nm">${esc(p.name)}</span><span>${p.score}</span></div>`).join('')}</div></div>`);
+  try { P.client.end(); } catch(e){}
+}
+
+/* ====== KI-Generator ====== */
+const lstore = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
+};
+const PROVIDERS = {
+  openrouter: { name: 'OpenRouter', keyUrl: 'https://openrouter.ai/settings/keys' },
+  gemini:     { name: 'Gemini',     keyUrl: 'https://aistudio.google.com/apikey' },
+  anthropic:  { name: 'Claude',     keyUrl: 'https://console.anthropic.com/settings/keys' },
+  openai:     { name: 'ChatGPT',    keyUrl: 'https://platform.openai.com/api-keys' },
+  manual:     { name: 'Ohne API' }
+};
+const G = {
+  topic: '', count: 10, diff: 'mittel', time: 20, lang: 'Deutsch', images: true, extra: '',
+  provider: lstore.get('ql_provider') || 'manual'
+};
+
+function parseJsonLoose(txt){
+  txt = String(txt || '').trim();
+  try { return JSON.parse(txt); } catch(e){}
+  const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+  if (a >= 0 && b > a) return JSON.parse(txt.slice(a, b + 1));
+  throw new Error('Keine gültige JSON-Antwort gefunden.');
+}
+
+function makePrompt(){
+  const img = G.images;
+  return `Erstelle ein Multiple-Choice-Quiz.
+Thema: ${G.topic}
+Anzahl Fragen: ${G.count}
+Schwierigkeit: ${G.diff}
+Sprache der Fragen und Antworten: ${G.lang}
+${G.extra ? 'Zusätzliche Wünsche: ' + G.extra + '\n' : ''}
+Regeln:
+- Jede Frage hat 2 bis 4 kurze Antworten (max. ca. 60 Zeichen), in der Regel genau eine richtig.
+- Verteile die Position der richtigen Antwort zufällig.
+- Fakten müssen stimmen, Fragen müssen eindeutig sein. Fragen kurz halten (max. ca. 120 Zeichen).
+${img ? `- Gib bei etwa der Hälfte der Fragen, zu denen ein Foto passt (Orte, Bauwerke, Tiere, Pflanzen, Kunstwerke, historische Personen, Objekte), das Feld "image_search" an: der exakte Titel eines englischen Wikipedia-Artikels, dessen Hauptbild passt.
+- Das Bild ergänzt die Frage, darf die Lösung aber nicht verraten. Ausnahme: Fragen wie „Was zeigt dieses Bild?“.` : '- Keine Bilder verwenden.'}
+
+Antworte AUSSCHLIESSLICH mit JSON in genau diesem Format, ohne Erklärung und ohne Markdown-Codeblock:
+{"title":"…","questions":[{"q":"…","answers":["…","…","…","…"],"correct":0,"time":${G.time}${img ? ',"image_search":"…"' : ''}}]}
+"correct" ist der Index der richtigen Antwort, beginnend bei 0.${img ? ' "image_search" weglassen, wenn kein Bild passt.' : ''}`;
+}
+
+/* --- Bilder über Wikipedia/Wikimedia finden (echte, existierende URLs) --- */
+async function findImage(term){
+  const q = encodeURIComponent(term);
+  try {
+    const j = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=search&gsrlimit=1&gsrsearch=${q}&prop=pageimages&piprop=thumbnail&pithumbsize=800`)).json();
+    for (const p of Object.values(j?.query?.pages || {})) if (p.thumbnail) return p.thumbnail.source;
+  } catch(e){}
+  try {
+    const j = await (await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=1&gsrsearch=${encodeURIComponent('filetype:bitmap ' + term)}&prop=imageinfo&iiprop=url&iiurlwidth=800`)).json();
+    for (const p of Object.values(j?.query?.pages || {})) if (p.imageinfo?.[0]) return p.imageinfo[0].thumburl || p.imageinfo[0].url;
+  } catch(e){}
+  return '';
+}
+async function prepareQuiz(quiz){
+  const todo = quiz.questions.filter(q => !q.img && q.imgq);
+  if (todo.length) {
+    app.innerHTML = spinner(`Suche ${todo.length} Bilder…`);
+    await Promise.all(todo.map(async q => { q.img = await findImage(q.imgq); }));
+  }
+  quiz.questions.forEach(q => delete q.imgq);
+  renderHostSetup(quiz);
+}
+
+/* --- OpenRouter-Login (OAuth PKCE, ohne Server) --- */
+async function startOpenRouterLogin(){
+  const verifier = b64u(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  store.set('ql_pkce', verifier);
+  store.set('ql_gen', JSON.stringify(G));
+  location.href = `https://openrouter.ai/auth?callback_url=${encodeURIComponent(baseUrl())}&code_challenge=${challenge}&code_challenge_method=S256`;
+}
+async function finishOpenRouterLogin(code){
+  app.innerHTML = spinner('Anmeldung bei OpenRouter…');
+  history.replaceState(null, '', baseUrl());
+  try { Object.assign(G, JSON.parse(store.get('ql_gen') || '{}')); } catch(e){}
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/auth/keys', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, code_verifier: store.get('ql_pkce'), code_challenge_method: 'S256' })
+    });
+    const j = await r.json();
+    if (!j.key) throw new Error(j.error?.message || 'Kein Schlüssel erhalten');
+    lstore.set('ql_key_openrouter', j.key);
+    G.provider = 'openrouter'; lstore.set('ql_provider', 'openrouter');
+    store.set('ql_pkce', '');
+    renderGenerator('Angemeldet ✓');
+  } catch(e){ renderGenerator('', 'Anmeldung fehlgeschlagen: ' + e.message); }
+}
+
+/* --- Modelle laden & KI aufrufen --- */
+const anthropicHeaders = key => ({ 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' });
+async function listModels(p, key){
+  try {
+    if (p === 'gemini') {
+      const j = await (await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`)).json();
+      const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''))
+        .filter(id => /^gemini/.test(id) && !/tts|image|live|audio|embed|transcribe|translate|omni/.test(id));
+      const pick = ids.filter(id => /flash/.test(id) && !/lite|preview|exp/.test(id)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
+      return { ids, pick: pick || ids[0] };
+    }
+    if (p === 'anthropic') {
+      const j = await (await fetch('https://api.anthropic.com/v1/models?limit=50', { headers: anthropicHeaders(key) })).json();
+      const ids = (j.data || []).map(m => m.id);
+      return { ids, pick: ids.find(id => /sonnet/.test(id)) || ids[0] };
+    }
+    if (p === 'openai') {
+      const j = await (await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + key } })).json();
+      const ms = (j.data || []).filter(m => /^gpt-[\d.]+(o)?(-mini)?$/.test(m.id)).sort((a, b) => b.created - a.created);
+      const ids = ms.map(m => m.id);
+      return { ids, pick: ids.find(id => /mini/.test(id)) || ids[0] };
+    }
+    if (p === 'openrouter') return { ids: ['openrouter/auto'], pick: 'openrouter/auto' };
+  } catch(e){}
+  return { ids: [], pick: '' };
+}
+async function callAI(p, key, model, prompt){
+  let r, j;
+  if (p === 'gemini') {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+    });
+    j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status);
+    return (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
+  }
+  if (p === 'anthropic') {
+    r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: anthropicHeaders(key),
+      body: JSON.stringify({ model, max_tokens: 16000, messages: [{ role: 'user', content: prompt }] }) });
+    j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status);
+    return (j.content || []).filter(x => x.type === 'text').map(x => x.text).join('');
+  }
+  const url = p === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+  r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', ...(p === 'openrouter' ? { 'X-Title': 'QuizLive' } : {}) },
+    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }) });
+  j = await r.json(); if (!r.ok || j.error) throw new Error(j.error?.message || r.status);
+  return j.choices?.[0]?.message?.content || '';
+}
+
+/* --- Oberfläche --- */
+function renderGenerator(okMsg = '', errMsg = ''){
+  setTick(null);
+  const p = G.provider, key = lstore.get('ql_key_' + p) || '';
+  const tabs = Object.entries(PROVIDERS).map(([id, v]) => `<button class="tab ${id === p ? 'on' : ''}" data-p="${id}">${v.name}</button>`).join('');
+  let panel;
+  if (p === 'manual') {
+    panel = `<p class="muted small">Nutzt dein normales Abo bei Claude, ChatGPT oder Gemini. Der Prompt wird geöffnet bzw. kopiert, die Antwort fügst du hier wieder ein.</p>
+      <div class="row"><button class="btn ghost" data-open="https://claude.ai/new?q=">In Claude öffnen</button><button class="btn ghost" data-open="https://chatgpt.com/?q=">In ChatGPT öffnen</button><button class="btn ghost" id="gcopy">Prompt kopieren (z. B. für Gemini)</button></div>
+      <textarea id="gpaste" placeholder="Antwort der KI hier einfügen"></textarea>`;
+  } else if (p === 'openrouter') {
+    panel = key
+      ? `<p><span class="okt">✓ Mit OpenRouter verbunden</span> · <a href="#" id="glogout">abmelden</a></p>
+         <label class="f">Modell <input id="gmodel" list="gmodels" value="${esc(lstore.get('ql_model_openrouter') || 'openrouter/auto')}"></label>
+         <p class="muted small">Kosten gehen über dein OpenRouter-Guthaben. Kostenlose Modelle enden auf <code>:free</code>.</p>`
+      : `<p class="muted small">Ein Klick, ein Login, kein Key kopieren. Ein OpenRouter-Konto gibt Zugriff auf Claude, GPT, Gemini und viele weitere Modelle.</p>
+         <button class="btn" id="gorlogin">Mit OpenRouter anmelden</button>`;
+  } else {
+    panel = `<label class="f">API-Key (bleibt nur in diesem Browser) <input id="gkey" type="password" value="${esc(key)}" placeholder="Key einfügen" autocomplete="off"></label>
+      <p class="muted small"><a href="${PROVIDERS[p].keyUrl}" target="_blank" rel="noopener">Key hier erstellen ↗</a>${p === 'gemini' ? ' · Gemini hat ein kostenloses Kontingent.' : ''}${key ? ' · <a href="#" id="glogout">Key löschen</a>' : ''}</p>
+      <label class="f">Modell <input id="gmodel" list="gmodels" value="${esc(lstore.get('ql_model_' + p) || '')}" placeholder="wird automatisch gewählt"></label>`;
+  }
+  app.innerHTML = `<div class="home">
+    <h1 class="logo">Quiz<span>Live</span></h1>
+    <section class="card">
+      <h2>✨ Quiz mit KI erstellen</h2>
+      <label class="f">Thema <input id="gtopic" value="${esc(G.topic)}" placeholder="z. B. Hauptstädte Europas, Photosynthese, 80er-Musik"></label>
+      <div class="grid2">
+        <label class="f">Fragen <input id="gcount" type="number" min="1" max="50" value="${G.count}"></label>
+        <label class="f">Sekunden/Frage <input id="gtime" type="number" min="5" max="240" value="${G.time}"></label>
+        <label class="f">Schwierigkeit <select id="gdiff">${['leicht','mittel','schwer','gemischt'].map(d => `<option ${d === G.diff ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+        <label class="f">Sprache <input id="glang" value="${esc(G.lang)}"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="gimg" ${G.images ? 'checked' : ''}> Passende Bilder (von Wikipedia)</label>
+      <label class="f">Weitere Wünsche (optional) <input id="gextra" value="${esc(G.extra)}" placeholder="z. B. für 10-Jährige, mit Fun Facts, nur Fragen zu Band 1"></label>
+      <h3 style="margin-top:.5rem">Welche KI?</h3>
+      <div class="tabs">${tabs}</div>
+      ${panel}
+      <datalist id="gmodels"></datalist>
+      <div class="row"><button class="btn big" id="ggo">${p === 'manual' ? 'Antwort übernehmen' : 'Quiz generieren'}</button></div>
+      <p class="okt small" id="gok">${esc(okMsg)}</p><p class="err" id="gerr">${esc(errMsg)}</p>
+      <button class="btn ghost" id="gback">← Zurück</button>
+    </section></div>`;
+
+  const read = () => {
+    G.topic = $('#gtopic').value.trim(); G.count = Math.max(1, Math.min(50, +$('#gcount').value || 10));
+    G.time = Math.max(5, Math.min(240, +$('#gtime').value || 20)); G.diff = $('#gdiff').value;
+    G.lang = $('#glang').value.trim() || 'Deutsch'; G.images = $('#gimg').checked; G.extra = $('#gextra').value.trim();
+    if ($('#gkey')) lstore.set('ql_key_' + p, $('#gkey').value.trim() || null);
+    if ($('#gmodel')) lstore.set('ql_model_' + p, $('#gmodel').value.trim() || null);
+  };
+  const err = m => { $('#gerr').textContent = m; $('#gok').textContent = ''; };
+  app.querySelectorAll('.tab').forEach(b => b.onclick = () => { read(); G.provider = b.dataset.p; lstore.set('ql_provider', G.provider); renderGenerator(); });
+  $('#gback').onclick = () => { read(); renderHome(); };
+  if ($('#glogout')) $('#glogout').onclick = e => { e.preventDefault(); lstore.set('ql_key_' + p, null); renderGenerator(); };
+  if ($('#gorlogin')) $('#gorlogin').onclick = () => { read(); startOpenRouterLogin(); };
+  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+    read(); if (!G.topic) return err('Bitte zuerst ein Thema eingeben.');
+    const pr = makePrompt(); try { navigator.clipboard.writeText(pr); } catch(e){}
+    window.open(b.dataset.open + encodeURIComponent(pr), '_blank', 'noopener');
+    $('#gok').textContent = 'Prompt geöffnet (und kopiert). Antwort hier einfügen und übernehmen.';
+  });
+  if ($('#gcopy')) $('#gcopy').onclick = async () => {
+    read(); if (!G.topic) return err('Bitte zuerst ein Thema eingeben.');
+    try { await navigator.clipboard.writeText(makePrompt()); $('#gok').textContent = 'Prompt kopiert ✓ In Gemini/ChatGPT/Claude einfügen, Antwort hier einfügen.'; }
+    catch(e){ $('#gpaste').value = makePrompt(); $('#gok').textContent = 'Prompt steht im Textfeld: kopieren, in die KI einfügen, danach das Feld durch die Antwort ersetzen.'; }
+  };
+  // Modellliste nachladen
+  const fillModels = async () => {
+    const k = lstore.get('ql_key_' + p); if (!k || p === 'manual') return;
+    const { ids, pick } = await listModels(p, k);
+    const dl = $('#gmodels'); if (dl) dl.innerHTML = ids.map(i => `<option value="${esc(i)}">`).join('');
+    const mi = $('#gmodel'); if (mi && !mi.value && pick) mi.value = pick;
+  };
+  fillModels();
+  if ($('#gkey')) $('#gkey').onchange = () => { read(); fillModels(); };
+
+  $('#ggo').onclick = async () => {
+    read();
+    if (p === 'manual') {
+      try { const raw = parseJsonLoose($('#gpaste').value); raw.time = raw.time || G.time; return prepareQuiz(normalizeQuiz(raw)); }
+      catch(e){ return err('Antwort nicht lesbar: ' + e.message); }
+    }
+    if (!G.topic) return err('Bitte ein Thema eingeben.');
+    const k = lstore.get('ql_key_' + p);
+    if (!k) return err(p === 'openrouter' ? 'Bitte zuerst bei OpenRouter anmelden.' : 'Bitte einen API-Key eintragen.');
+    let model = $('#gmodel')?.value.trim();
+    if (!model) { model = (await listModels(p, k)).pick; if (!model) return err('Kein Modell gefunden. Bitte Key prüfen oder Modell eintragen.'); }
+    const btn = $('#ggo'); btn.disabled = true; btn.textContent = 'KI schreibt das Quiz…'; err('');
+    try {
+      const txt = await callAI(p, k, model, makePrompt());
+      const raw = parseJsonLoose(txt); raw.time = raw.time || G.time;
+      prepareQuiz(normalizeQuiz(raw));
+    } catch(e){
+      btn.disabled = false; btn.textContent = 'Quiz generieren';
+      err('Fehler: ' + e.message);
+    }
+  };
+}
+
+/* ====== Start ====== */
+(async function init(){
+  const params = new URLSearchParams(location.search);
+  if (params.get('code') && store.get('ql_pkce')) return finishOpenRouterLogin(params.get('code'));
+  const join = params.get('join');
+  if (join) return renderHome(join.toUpperCase());
+  const hash = new URLSearchParams(location.hash.slice(1));
+  try {
+    if (hash.get('quiz')) return renderHostSetup(normalizeQuiz(await decodeQuiz(hash.get('quiz'))));
+    if (params.get('quiz')) { const r = await fetch(params.get('quiz')); return prepareQuiz(normalizeQuiz(await r.json())); }
+  } catch(e){ renderHome(); $('#qerr').textContent = 'Quiz aus dem Link konnte nicht geladen werden: ' + e.message; return; }
+  renderHome();
+})();
+</script>
+</body>
+</html>
