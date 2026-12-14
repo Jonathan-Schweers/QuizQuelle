@@ -1,0 +1,9 @@
+{
+  "title": "Beispiel-Quiz",
+  "questions": [
+    { "q": "Wie viele Bundesländer hat Deutschland?", "answers": ["14", "15", "16", "17"], "correct": 2, "time": 20 },
+    { "q": "Welche dieser Zahlen sind Primzahlen?", "answers": ["9", "11", "15", "13"], "correct": [1, 3] },
+    { "q": "HTML ist eine Programmiersprache.", "answers": ["Richtig", "Falsch"], "correct": 1, "time": 10 },
+    { "q": "Was zeigt dieses Bild?", "img": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg", "answers": ["Big Ben", "Eiffelturm", "Fernsehturm", "Kölner Dom"], "correct": 1 }
+  ]
+}

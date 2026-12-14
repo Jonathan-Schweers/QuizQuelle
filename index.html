@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101828">
-<title>QuizLive</title>
+<title>QuizQuelle</title>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
@@ -29,10 +29,6 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.85rem;re
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;gap:1rem}
 .spinner{width:48px;height:48px;border:5px solid #fff3;border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .thumb{max-height:70px;max-width:120px;border-radius:6px;margin:.25rem 0}
-.tabs{display:flex;flex-wrap:wrap;gap:.4rem}.tab{font:inherit;font-weight:700;padding:.5rem .8rem;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}.tab.on{background:var(--accent);border-color:var(--accent)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem}label.f{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;color:var(--muted)}select{font:inherit;padding:.8rem;border-radius:10px;border:2px solid var(--line);background:#141d31;color:var(--fg)}
-.chk{display:flex;align-items:center;gap:.5rem;color:var(--fg)}.chk input{width:auto}
-a{color:#b7a6ff}.okt{color:#7ee2a0}
 .qlist{margin:0;padding-left:1.4rem;max-height:40vh;overflow:auto;color:var(--muted)}.qlist li{margin:.25rem 0}
 .status{position:fixed;bottom:.6rem;right:.8rem;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;z-index:5}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--green)}.dot.off{background:var(--red)}
@@ -89,7 +85,7 @@ const BROKERS = [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://test.mosquitto.org:8081'
 ];
-const NS = 'quizlive-v1';                         // Topic-Präfix
+const NS = 'quizquelle-v1';                         // Topic-Präfix
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // ohne 0/O/1/I
 const COLORS = ['red','blue','yellow','green'];
 const SHAPES = ['▲','◆','●','■'];
@@ -166,7 +162,7 @@ function setConn(ok){ const d=$('#dot'), l=$('#dotlbl'); if(d) d.classList.toggl
 function renderHome(prefCode = '', msg = ''){
   setTick(null);
   app.innerHTML = `<div class="home">
-    <h1 class="logo">Quiz<span>Live</span></h1>
+    <h1 class="logo">Quiz<span>Quelle</span></h1>
     <div class="cards">
       <section class="card"><h2>Mitspielen</h2>
         <input id="jcode" placeholder="Raum-Code" maxlength="6" value="${esc(prefCode)}" autocomplete="off" autocapitalize="characters">
@@ -175,10 +171,9 @@ function renderHome(prefCode = '', msg = ''){
         <p id="jerr" class="err">${esc(msg)}</p>
       </section>
       ${prefCode ? '' : `<section class="card"><h2>Quiz hosten</h2>
-        <button id="qai" class="btn big">✨ Quiz mit KI erstellen</button>
         <label class="file">Quiz-Datei (.json) wählen<input type="file" id="qfile" accept=".json,application/json" hidden></label>
         <textarea id="qtext" placeholder='oder JSON hier einfügen: {"title":"…","questions":[…]}'></textarea>
-        <div class="row"><button id="qload" class="btn ghost">JSON laden</button><button id="qdemo" class="btn ghost">Demo-Quiz</button></div>
+        <div class="row"><button id="qload" class="btn">Laden</button><button id="qdemo" class="btn ghost">Demo-Quiz</button></div>
         <p id="qerr" class="err"></p>
       </section>`}
     </div></div>`;
@@ -193,7 +188,6 @@ function renderHome(prefCode = '', msg = ''){
   (prefCode ? $('#jname') : $('#jcode')).focus();
   if (prefCode) return;
   const load = txt => { try { prepareQuiz(normalizeQuiz(parseJsonLoose(txt))); } catch(e){ $('#qerr').textContent = 'Fehler: ' + e.message; } };
-  $('#qai').onclick = () => renderGenerator();
   $('#qload').onclick = () => load($('#qtext').value);
   $('#qdemo').onclick = () => renderHostSetup(normalizeQuiz(DEMO));
   $('#qfile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(load); };
@@ -203,7 +197,7 @@ function renderHome(prefCode = '', msg = ''){
 function renderHostSetup(quiz){
   setTick(null);
   app.innerHTML = `<div class="home">
-    <h1 class="logo">Quiz<span>Live</span></h1>
+    <h1 class="logo">Quiz<span>Quelle</span></h1>
     <section class="card">
       <h2>${esc(quiz.title)}</h2>
       <p class="muted">${quiz.questions.length} Fragen</p>
@@ -473,49 +467,13 @@ function playerEnd(m){
   try { P.client.end(); } catch(e){}
 }
 
-/* ====== KI-Generator ====== */
-const lstore = {
-  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
-};
-const PROVIDERS = {
-  openrouter: { name: 'OpenRouter', keyUrl: 'https://openrouter.ai/settings/keys' },
-  gemini:     { name: 'Gemini',     keyUrl: 'https://aistudio.google.com/apikey' },
-  anthropic:  { name: 'Claude',     keyUrl: 'https://console.anthropic.com/settings/keys' },
-  openai:     { name: 'ChatGPT',    keyUrl: 'https://platform.openai.com/api-keys' },
-  manual:     { name: 'Ohne API' }
-};
-const G = {
-  topic: '', count: 10, diff: 'mittel', time: 20, lang: 'Deutsch', images: true, extra: '',
-  provider: lstore.get('ql_provider') || 'manual'
-};
-
+/* ====== Quiz laden & Bilder ====== */
 function parseJsonLoose(txt){
   txt = String(txt || '').trim();
   try { return JSON.parse(txt); } catch(e){}
   const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
   if (a >= 0 && b > a) return JSON.parse(txt.slice(a, b + 1));
   throw new Error('Keine gültige JSON-Antwort gefunden.');
-}
-
-function makePrompt(){
-  const img = G.images;
-  return `Erstelle ein Multiple-Choice-Quiz.
-Thema: ${G.topic}
-Anzahl Fragen: ${G.count}
-Schwierigkeit: ${G.diff}
-Sprache der Fragen und Antworten: ${G.lang}
-${G.extra ? 'Zusätzliche Wünsche: ' + G.extra + '\n' : ''}
-Regeln:
-- Jede Frage hat 2 bis 4 kurze Antworten (max. ca. 60 Zeichen), in der Regel genau eine richtig.
-- Verteile die Position der richtigen Antwort zufällig.
-- Fakten müssen stimmen, Fragen müssen eindeutig sein. Fragen kurz halten (max. ca. 120 Zeichen).
-${img ? `- Gib bei etwa der Hälfte der Fragen, zu denen ein Foto passt (Orte, Bauwerke, Tiere, Pflanzen, Kunstwerke, historische Personen, Objekte), das Feld "image_search" an: der exakte Titel eines englischen Wikipedia-Artikels, dessen Hauptbild passt.
-- Das Bild ergänzt die Frage, darf die Lösung aber nicht verraten. Ausnahme: Fragen wie „Was zeigt dieses Bild?“.` : '- Keine Bilder verwenden.'}
-
-Antworte AUSSCHLIESSLICH mit JSON in genau diesem Format, ohne Erklärung und ohne Markdown-Codeblock:
-{"title":"…","questions":[{"q":"…","answers":["…","…","…","…"],"correct":0,"time":${G.time}${img ? ',"image_search":"…"' : ''}}]}
-"correct" ist der Index der richtigen Antwort, beginnend bei 0.${img ? ' "image_search" weglassen, wenn kein Bild passt.' : ''}`;
 }
 
 /* --- Bilder über Wikipedia/Wikimedia finden (echte, existierende URLs) --- */
@@ -541,185 +499,10 @@ async function prepareQuiz(quiz){
   renderHostSetup(quiz);
 }
 
-/* --- OpenRouter-Login (OAuth PKCE, ohne Server) --- */
-async function startOpenRouterLogin(){
-  const verifier = b64u(crypto.getRandomValues(new Uint8Array(32)));
-  const challenge = b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-  store.set('ql_pkce', verifier);
-  store.set('ql_gen', JSON.stringify(G));
-  location.href = `https://openrouter.ai/auth?callback_url=${encodeURIComponent(baseUrl())}&code_challenge=${challenge}&code_challenge_method=S256`;
-}
-async function finishOpenRouterLogin(code){
-  app.innerHTML = spinner('Anmeldung bei OpenRouter…');
-  history.replaceState(null, '', baseUrl());
-  try { Object.assign(G, JSON.parse(store.get('ql_gen') || '{}')); } catch(e){}
-  try {
-    const r = await fetch('https://openrouter.ai/api/v1/auth/keys', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, code_verifier: store.get('ql_pkce'), code_challenge_method: 'S256' })
-    });
-    const j = await r.json();
-    if (!j.key) throw new Error(j.error?.message || 'Kein Schlüssel erhalten');
-    lstore.set('ql_key_openrouter', j.key);
-    G.provider = 'openrouter'; lstore.set('ql_provider', 'openrouter');
-    store.set('ql_pkce', '');
-    renderGenerator('Angemeldet ✓');
-  } catch(e){ renderGenerator('', 'Anmeldung fehlgeschlagen: ' + e.message); }
-}
-
-/* --- Modelle laden & KI aufrufen --- */
-const anthropicHeaders = key => ({ 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' });
-async function listModels(p, key){
-  try {
-    if (p === 'gemini') {
-      const j = await (await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`)).json();
-      const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''))
-        .filter(id => /^gemini/.test(id) && !/tts|image|live|audio|embed|transcribe|translate|omni/.test(id));
-      const pick = ids.filter(id => /flash/.test(id) && !/lite|preview|exp/.test(id)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
-      return { ids, pick: pick || ids[0] };
-    }
-    if (p === 'anthropic') {
-      const j = await (await fetch('https://api.anthropic.com/v1/models?limit=50', { headers: anthropicHeaders(key) })).json();
-      const ids = (j.data || []).map(m => m.id);
-      return { ids, pick: ids.find(id => /sonnet/.test(id)) || ids[0] };
-    }
-    if (p === 'openai') {
-      const j = await (await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + key } })).json();
-      const ms = (j.data || []).filter(m => /^gpt-[\d.]+(o)?(-mini)?$/.test(m.id)).sort((a, b) => b.created - a.created);
-      const ids = ms.map(m => m.id);
-      return { ids, pick: ids.find(id => /mini/.test(id)) || ids[0] };
-    }
-    if (p === 'openrouter') return { ids: ['openrouter/auto'], pick: 'openrouter/auto' };
-  } catch(e){}
-  return { ids: [], pick: '' };
-}
-async function callAI(p, key, model, prompt){
-  let r, j;
-  if (p === 'gemini') {
-    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
-    });
-    j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status);
-    return (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
-  }
-  if (p === 'anthropic') {
-    r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: anthropicHeaders(key),
-      body: JSON.stringify({ model, max_tokens: 16000, messages: [{ role: 'user', content: prompt }] }) });
-    j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status);
-    return (j.content || []).filter(x => x.type === 'text').map(x => x.text).join('');
-  }
-  const url = p === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
-  r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json', ...(p === 'openrouter' ? { 'X-Title': 'QuizLive' } : {}) },
-    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }) });
-  j = await r.json(); if (!r.ok || j.error) throw new Error(j.error?.message || r.status);
-  return j.choices?.[0]?.message?.content || '';
-}
-
-/* --- Oberfläche --- */
-function renderGenerator(okMsg = '', errMsg = ''){
-  setTick(null);
-  const p = G.provider, key = lstore.get('ql_key_' + p) || '';
-  const tabs = Object.entries(PROVIDERS).map(([id, v]) => `<button class="tab ${id === p ? 'on' : ''}" data-p="${id}">${v.name}</button>`).join('');
-  let panel;
-  if (p === 'manual') {
-    panel = `<p class="muted small">Nutzt dein normales Abo bei Claude, ChatGPT oder Gemini. Der Prompt wird geöffnet bzw. kopiert, die Antwort fügst du hier wieder ein.</p>
-      <div class="row"><button class="btn ghost" data-open="https://claude.ai/new?q=">In Claude öffnen</button><button class="btn ghost" data-open="https://chatgpt.com/?q=">In ChatGPT öffnen</button><button class="btn ghost" id="gcopy">Prompt kopieren (z. B. für Gemini)</button></div>
-      <textarea id="gpaste" placeholder="Antwort der KI hier einfügen"></textarea>`;
-  } else if (p === 'openrouter') {
-    panel = key
-      ? `<p><span class="okt">✓ Mit OpenRouter verbunden</span> · <a href="#" id="glogout">abmelden</a></p>
-         <label class="f">Modell <input id="gmodel" list="gmodels" value="${esc(lstore.get('ql_model_openrouter') || 'openrouter/auto')}"></label>
-         <p class="muted small">Kosten gehen über dein OpenRouter-Guthaben. Kostenlose Modelle enden auf <code>:free</code>.</p>`
-      : `<p class="muted small">Ein Klick, ein Login, kein Key kopieren. Ein OpenRouter-Konto gibt Zugriff auf Claude, GPT, Gemini und viele weitere Modelle.</p>
-         <button class="btn" id="gorlogin">Mit OpenRouter anmelden</button>`;
-  } else {
-    panel = `<label class="f">API-Key (bleibt nur in diesem Browser) <input id="gkey" type="password" value="${esc(key)}" placeholder="Key einfügen" autocomplete="off"></label>
-      <p class="muted small"><a href="${PROVIDERS[p].keyUrl}" target="_blank" rel="noopener">Key hier erstellen ↗</a>${p === 'gemini' ? ' · Gemini hat ein kostenloses Kontingent.' : ''}${key ? ' · <a href="#" id="glogout">Key löschen</a>' : ''}</p>
-      <label class="f">Modell <input id="gmodel" list="gmodels" value="${esc(lstore.get('ql_model_' + p) || '')}" placeholder="wird automatisch gewählt"></label>`;
-  }
-  app.innerHTML = `<div class="home">
-    <h1 class="logo">Quiz<span>Live</span></h1>
-    <section class="card">
-      <h2>✨ Quiz mit KI erstellen</h2>
-      <label class="f">Thema <input id="gtopic" value="${esc(G.topic)}" placeholder="z. B. Hauptstädte Europas, Photosynthese, 80er-Musik"></label>
-      <div class="grid2">
-        <label class="f">Fragen <input id="gcount" type="number" min="1" max="50" value="${G.count}"></label>
-        <label class="f">Sekunden/Frage <input id="gtime" type="number" min="5" max="240" value="${G.time}"></label>
-        <label class="f">Schwierigkeit <select id="gdiff">${['leicht','mittel','schwer','gemischt'].map(d => `<option ${d === G.diff ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
-        <label class="f">Sprache <input id="glang" value="${esc(G.lang)}"></label>
-      </div>
-      <label class="chk"><input type="checkbox" id="gimg" ${G.images ? 'checked' : ''}> Passende Bilder (von Wikipedia)</label>
-      <label class="f">Weitere Wünsche (optional) <input id="gextra" value="${esc(G.extra)}" placeholder="z. B. für 10-Jährige, mit Fun Facts, nur Fragen zu Band 1"></label>
-      <h3 style="margin-top:.5rem">Welche KI?</h3>
-      <div class="tabs">${tabs}</div>
-      ${panel}
-      <datalist id="gmodels"></datalist>
-      <div class="row"><button class="btn big" id="ggo">${p === 'manual' ? 'Antwort übernehmen' : 'Quiz generieren'}</button></div>
-      <p class="okt small" id="gok">${esc(okMsg)}</p><p class="err" id="gerr">${esc(errMsg)}</p>
-      <button class="btn ghost" id="gback">← Zurück</button>
-    </section></div>`;
-
-  const read = () => {
-    G.topic = $('#gtopic').value.trim(); G.count = Math.max(1, Math.min(50, +$('#gcount').value || 10));
-    G.time = Math.max(5, Math.min(240, +$('#gtime').value || 20)); G.diff = $('#gdiff').value;
-    G.lang = $('#glang').value.trim() || 'Deutsch'; G.images = $('#gimg').checked; G.extra = $('#gextra').value.trim();
-    if ($('#gkey')) lstore.set('ql_key_' + p, $('#gkey').value.trim() || null);
-    if ($('#gmodel')) lstore.set('ql_model_' + p, $('#gmodel').value.trim() || null);
-  };
-  const err = m => { $('#gerr').textContent = m; $('#gok').textContent = ''; };
-  app.querySelectorAll('.tab').forEach(b => b.onclick = () => { read(); G.provider = b.dataset.p; lstore.set('ql_provider', G.provider); renderGenerator(); });
-  $('#gback').onclick = () => { read(); renderHome(); };
-  if ($('#glogout')) $('#glogout').onclick = e => { e.preventDefault(); lstore.set('ql_key_' + p, null); renderGenerator(); };
-  if ($('#gorlogin')) $('#gorlogin').onclick = () => { read(); startOpenRouterLogin(); };
-  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
-    read(); if (!G.topic) return err('Bitte zuerst ein Thema eingeben.');
-    const pr = makePrompt(); try { navigator.clipboard.writeText(pr); } catch(e){}
-    window.open(b.dataset.open + encodeURIComponent(pr), '_blank', 'noopener');
-    $('#gok').textContent = 'Prompt geöffnet (und kopiert). Antwort hier einfügen und übernehmen.';
-  });
-  if ($('#gcopy')) $('#gcopy').onclick = async () => {
-    read(); if (!G.topic) return err('Bitte zuerst ein Thema eingeben.');
-    try { await navigator.clipboard.writeText(makePrompt()); $('#gok').textContent = 'Prompt kopiert ✓ In Gemini/ChatGPT/Claude einfügen, Antwort hier einfügen.'; }
-    catch(e){ $('#gpaste').value = makePrompt(); $('#gok').textContent = 'Prompt steht im Textfeld: kopieren, in die KI einfügen, danach das Feld durch die Antwort ersetzen.'; }
-  };
-  // Modellliste nachladen
-  const fillModels = async () => {
-    const k = lstore.get('ql_key_' + p); if (!k || p === 'manual') return;
-    const { ids, pick } = await listModels(p, k);
-    const dl = $('#gmodels'); if (dl) dl.innerHTML = ids.map(i => `<option value="${esc(i)}">`).join('');
-    const mi = $('#gmodel'); if (mi && !mi.value && pick) mi.value = pick;
-  };
-  fillModels();
-  if ($('#gkey')) $('#gkey').onchange = () => { read(); fillModels(); };
-
-  $('#ggo').onclick = async () => {
-    read();
-    if (p === 'manual') {
-      try { const raw = parseJsonLoose($('#gpaste').value); raw.time = raw.time || G.time; return prepareQuiz(normalizeQuiz(raw)); }
-      catch(e){ return err('Antwort nicht lesbar: ' + e.message); }
-    }
-    if (!G.topic) return err('Bitte ein Thema eingeben.');
-    const k = lstore.get('ql_key_' + p);
-    if (!k) return err(p === 'openrouter' ? 'Bitte zuerst bei OpenRouter anmelden.' : 'Bitte einen API-Key eintragen.');
-    let model = $('#gmodel')?.value.trim();
-    if (!model) { model = (await listModels(p, k)).pick; if (!model) return err('Kein Modell gefunden. Bitte Key prüfen oder Modell eintragen.'); }
-    const btn = $('#ggo'); btn.disabled = true; btn.textContent = 'KI schreibt das Quiz…'; err('');
-    try {
-      const txt = await callAI(p, k, model, makePrompt());
-      const raw = parseJsonLoose(txt); raw.time = raw.time || G.time;
-      prepareQuiz(normalizeQuiz(raw));
-    } catch(e){
-      btn.disabled = false; btn.textContent = 'Quiz generieren';
-      err('Fehler: ' + e.message);
-    }
-  };
-}
 
 /* ====== Start ====== */
 (async function init(){
   const params = new URLSearchParams(location.search);
-  if (params.get('code') && store.get('ql_pkce')) return finishOpenRouterLogin(params.get('code'));
   const join = params.get('join');
   if (join) return renderHome(join.toUpperCase());
   const hash = new URLSearchParams(location.hash.slice(1));
