@@ -38,7 +38,7 @@ Die Seite holt dann automatisch ein echtes Bild von Wikipedia. KIs erfinden Bild
 - **Quiz-Editor:** „✎ Quiz-Editor“ öffnet ein großes Fenster mit Fragenliste, Bearbeitung und Live-Vorschau
   (Beamer/Handy). Geladene JSON-Quizze und Gemini-Quizze öffnen automatisch im Editor. Entwürfe werden im Browser gespeichert.
 - **Avatare:** Spieler gestalten beim Beitreten einen Avatar (DiceBear-Stil „Adventurer“ von Lisa Wischofsky,
-  CC BY 4.0) mit Farbreglern für Hintergrund, Haare und Haut sowie maskulin/feminin.
+  CC BY 4.0) mit 40 Farbfeldern für Hintergrund, Haare und Haut, maskulin/feminin und ↻ zum Neu-Würfeln.
 
 ## Quiz-Format
 

@@ -155,8 +155,9 @@ input[type=range]{width:100%;accent-color:var(--gold);padding:0;border:0;backgro
   .edstagewrap{min-height:420px}
 }
 /* Avatare */
-.avpick{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:center;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}
-.avprev{flex:none}
+.avpick{display:flex;flex-direction:column;gap:.7rem;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}
+.avtop{display:flex;flex-direction:column;gap:.7rem;align-items:center}
+.avprev{position:relative;flex:none}
 .av{width:2rem;height:2rem;border-radius:50%;border:1px solid var(--gold);background:#2a1a46;object-fit:cover;flex:none;vertical-align:middle}
 .av.big{width:6.5rem;height:6.5rem;border-width:2px;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
 .av.huge{width:9rem;height:9rem;border-width:2px;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--line)}
@@ -164,14 +165,19 @@ input[type=range]{width:100%;accent-color:var(--gold);padding:0;border:0;backgro
 .av.pod-av{width:4.5rem;height:4.5rem;border-width:2px}
 .lbrow .av{width:2.6rem;height:2.6rem}
 .chip{display:inline-flex;align-items:center;gap:.5rem}.chip .av{margin-left:-.6rem}
-.avctl{flex:1;display:flex;flex-direction:column;gap:.45rem;min-width:0}
-.avs{display:flex;flex-direction:column;gap:.15rem;font-size:.7rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
-.avs input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:99px;background:var(--track);border:1px solid var(--line);padding:0;accent-color:auto}
-.avs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--cream);border:2px solid var(--gold-lo);box-shadow:0 1px 4px #0008;cursor:pointer}
-.avs input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cream);border:2px solid var(--gold-lo);cursor:pointer}
-.avg{flex-basis:100%}.avcredit{flex-basis:100%;font-size:.65rem;color:var(--muted);opacity:.8}.avcredit a{color:inherit}.avg button{flex:1;padding:.45rem .3rem}
-@media (max-width:480px){.av.big{width:5rem;height:5rem}}
+.reroll{position:absolute;right:-.3rem;bottom:-.3rem;width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--gold-hi);background:var(--goldgrad);color:#22123a;font-size:1.15rem;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #0008;line-height:1}
+.reroll.spin{animation:spin .45s ease-out}
+.avside{align-self:stretch;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.avside .seg button{flex:1;padding:.42rem .3rem;font-size:.66rem;letter-spacing:.06em}
+.avt button{display:flex;align-items:center;justify-content:center;gap:.3rem}
+.avt i{width:.75rem;height:.75rem;border-radius:50%;border:1px solid rgba(255,255,255,.5);flex:none}
+.swgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.swgrid button{aspect-ratio:1;border:0;border-radius:4px;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.swgrid button:hover{transform:scale(1.15);z-index:1}
+.swgrid button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold-hi);z-index:2}
+.avcredit{font-size:.65rem;color:var(--muted);opacity:.8}.avcredit a{color:inherit}
 td.tdn .av{vertical-align:middle}
+@media (max-width:480px){.av.big{width:5.5rem;height:5.5rem}}
 .thumb{max-height:70px;max-width:120px;border-radius:6px;margin:.25rem 0;border:1px solid var(--line)}
 .status{position:fixed;bottom:46px;right:.8rem;font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;z-index:5;letter-spacing:.08em;text-transform:uppercase}
 .dot{width:9px;height:9px;border-radius:50%;background:#6fd39a;box-shadow:0 0 6px #6fd39a}.dot.off{background:#e57062;box-shadow:0 0 6px #e57062}
@@ -519,7 +525,7 @@ function hostMsg(m){
       p = { id, name, score: 0, correct: 0, last: 0, ans: {} };
       H.players.set(id, p);
     }
-    if (m.av) p.av = avatarUrl(m.av, String(m.name || p.name).trim().slice(0, 20));
+    if (m.av) p.av = avatarUrl(m.av);
     hpub({ t: 'ack', id, name: p.name }, false);
     if (H.phase === 'lobby') { hpub(lobbyMsg()); hostLobby(); }
     else if (H.phase === 'question') { hpub(questionMsg()); updateAnswered(); }
@@ -646,7 +652,7 @@ async function joinGame(code, name){
   let client;
   try { client = await connectBroker(+code[0]); }
   catch(e){ return renderHome(code, t('noServer')); }
-  P = { code, name, id, client, avUrl: avatarUrl(AVATAR, name), qi: -1, acked: false, state: null, title: '' };
+  P = { code, name, id, client, avUrl: avatarUrl(AVATAR), qi: -1, acked: false, state: null, title: '' };
   client.subscribe(topic(code, 'h'), { qos: 1 });
   client.on('message', (tp, buf) => { const s = buf.toString(); if (!s) return; let m; try { m = JSON.parse(s); } catch(e){ return; } playerMsg(m); });
   const send = () => client.publish(topic(code, 'p'), JSON.stringify({ t: 'join', id, name, av: AVATAR }), { qos: 1 });
@@ -842,63 +848,86 @@ function renderGenerator(errMsg = ''){
 }
 
 
-/* ====== Avatare (DiceBear "adventurer", api.dicebear.com 9.x) ====== */
-Object.assign(I18N.de, { avatar: 'Dein Avatar', avBg: 'Hintergrund', avHair: 'Haare', avSkin: 'Haut', masc: 'Maskulin', fem: 'Feminin',
+/* ====== Avatare (DiceBear "Adventurer", api.dicebear.com 9.x) ====== */
+Object.assign(I18N.de, { avatar: 'Dein Avatar', avBg: 'Hintergrund', avHair: 'Haare', avSkin: 'Haut', masc: 'Maskulin', fem: 'Feminin', reroll: 'Neu würfeln',
   avCredit: 'Avatare: „Adventurer“ von <a href="https://www.dicebear.com/styles/adventurer/" target="_blank" rel="noopener">Lisa Wischofsky</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, über <a href="https://www.dicebear.com" target="_blank" rel="noopener">DiceBear</a>' });
-Object.assign(I18N.en, { avatar: 'Your avatar', avBg: 'Background', avHair: 'Hair', avSkin: 'Skin', masc: 'Masculine', fem: 'Feminine',
+Object.assign(I18N.en, { avatar: 'Your avatar', avBg: 'Background', avHair: 'Hair', avSkin: 'Skin', masc: 'Masculine', fem: 'Feminine', reroll: 'Reroll',
   avCredit: 'Avatars: “Adventurer” by <a href="https://www.dicebear.com/styles/adventurer/" target="_blank" rel="noopener">Lisa Wischofsky</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, via <a href="https://www.dicebear.com" target="_blank" rel="noopener">DiceBear</a>' });
-const AV_TONE = { bg: [55, 72], hair: [50, 32], skin: [42, 70] }; // Sättigung, Helligkeit je Regler
 function hslHex(h, sat, l){
   sat /= 100; l /= 100;
   const f = n => { const k = (n + h / 30) % 12, a = sat * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
   return f(0) + f(8) + f(4);
 }
-const range = (pre, n) => Array.from({ length: n }, (_, i) => pre + String(i + 1).padStart(2, '0')).join(',');
+// Farbfelder: 10 Spalten (Rot … Magenta, Grau rechts) × 4 Reihen (sehr hell oben … sehr dunkel unten)
+const SW_COLS = [
+  ['f06767','d02525','7c0000','560202'], // Rot
+  ['eeaf5c','df7f00','673b00','472800'], // Orange
+  ['f5f071','e2db13','817c00','323000'], // Gelb
+  ['cbf66f','a0ea00','577d07','375000'], // Limette
+  ['68ff88','19e753','0e8031','064023'], // Grün
+  ['7eeded','2ce6e6','118787','0a4444'], // Cyan
+  ['4c6fe3','0a3ee2','0f2e91','0a1d5a'], // Blau
+  ['ae79f0','7514ed','500aa6','35086c'], // Violett
+  ['ee7bf0','cf11d2','720a74','520653'], // Magenta
+  ['eeeeee','7f7f7f','4a4a4a','222222']  // Grau
+];
+const SWATCHES = [0, 1, 2, 3].flatMap(r => SW_COLS.map(col => col[r]));
+const isHex = v => typeof v === 'string' && /^[0-9a-f]{6}$/i.test(v);
 function cleanAv(a){
-  const h = v => Math.max(0, Math.min(360, Math.round(+v || 0)));
-  return a && typeof a === 'object' ? { bg: h(a.bg), hair: h(a.hair), skin: h(a.skin), g: a.g === 'f' ? 'f' : 'm' } : null;
+  if (!a || typeof a !== 'object') return null;
+  return {
+    bg: isHex(a.bg) ? a.bg.toLowerCase() : '7eeded', hair: isHex(a.hair) ? a.hair.toLowerCase() : '673b00',
+    skin: isHex(a.skin) ? a.skin.toLowerCase() : 'eeaf5c', g: a.g === 'f' ? 'f' : 'm',
+    seed: String(a.seed || 'quiz').replace(/[^\w-]/g, '').slice(0, 16) || 'quiz'
+  };
 }
-function avatarUrl(av, seed){
+const range = (pre, n) => Array.from({ length: n }, (_, i) => pre + String(i + 1).padStart(2, '0')).join(',');
+function avatarUrl(av){
   av = cleanAv(av); if (!av) return '';
   const f = av.g === 'f';
   return 'https://api.dicebear.com/9.x/adventurer/svg?' + [
-    'seed=' + encodeURIComponent(seed || 'quiz'),
-    'backgroundColor=' + hslHex(av.bg, ...AV_TONE.bg),
-    'hairColor=' + hslHex(av.hair, ...AV_TONE.hair),
-    'skinColor=' + hslHex(av.skin, ...AV_TONE.skin),
+    'seed=' + av.seed, 'backgroundColor=' + av.bg, 'hairColor=' + av.hair, 'skinColor=' + av.skin,
     'hair=' + (f ? range('long', 26) : range('short', 19)),
     'earringsProbability=' + (f ? 35 : 0),
     'features=' + (f ? 'birthmark,blush,freckles' : 'birthmark,blush,freckles,mustache')
   ].join('&');
 }
 const avImg = (url, cls = 'av') => url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy">` : '';
+const newSeed = () => rnd(8);
 function avLoad(){
-  try { const a = cleanAv(JSON.parse(localStorage.getItem('ql_avatar') || 'null')); if (a) return a; } catch(e){}
-  return { bg: Math.floor(Math.random() * 360), hair: 30, skin: 28, g: Math.random() < .5 ? 'f' : 'm' };
+  try { const raw = JSON.parse(localStorage.getItem('ql_avatar') || 'null'); if (raw && isHex(raw.bg)) return cleanAv(raw); } catch(e){}
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  return cleanAv({ bg: pick(SWATCHES), hair: pick(SWATCHES.slice(20)), skin: 'eeaf5c', g: Math.random() < .5 ? 'f' : 'm', seed: newSeed() });
 }
 function avSave(a){ try { localStorage.setItem('ql_avatar', JSON.stringify(a)); } catch(e){} }
+let AV_TARGET = 'skin';
 function avPickerHtml(a){
-  const track = k => `linear-gradient(90deg,${[0, 60, 120, 180, 240, 300, 360].map(h => '#' + hslHex(h, ...AV_TONE[k])).join(',')})`;
-  const slider = k => `<label class="avs"><span>${t({ bg: 'avBg', hair: 'avHair', skin: 'avSkin' }[k])}</span>
-    <input type="range" min="0" max="360" value="${a[k]}" data-av="${k}" style="--track:${track(k)}"></label>`;
+  const tab = k => `<button type="button" data-tgt="${k}" class="${AV_TARGET === k ? 'on' : ''}"><i style="background:#${a[k]}"></i>${t({ bg: 'avBg', hair: 'avHair', skin: 'avSkin' }[k])}</button>`;
   return `<div class="avpick">
-    <div class="avprev"><img id="avImg" class="av big" src="" alt="${t('avatar')}"></div>
-    <div class="avctl">
-      ${slider('bg')}${slider('hair')}${slider('skin')}
+    <div class="avtop">
+      <div class="avprev"><img id="avImg" class="av big" src="${esc(avatarUrl(a))}" alt="${t('avatar')}">
+        <button type="button" class="reroll" id="avRoll" title="${t('reroll')}" aria-label="${t('reroll')}">↻</button></div>
+      <div class="avside">
+        <div class="seg avg"><button type="button" data-g="m" class="${a.g === 'm' ? 'on' : ''}">${t('masc')}</button><button type="button" data-g="f" class="${a.g === 'f' ? 'on' : ''}">${t('fem')}</button></div>
+        <div class="seg avt">${tab('skin')}${tab('hair')}${tab('bg')}</div>
+      </div>
     </div>
-    <div class="seg avg"><button type="button" data-g="m" class="${a.g === 'm' ? 'on' : ''}">${t('masc')}</button><button type="button" data-g="f" class="${a.g === 'f' ? 'on' : ''}">${t('fem')}</button></div>
+    <div class="swgrid" id="avGrid">${SWATCHES.map(c => `<button type="button" data-sw="${c}" style="background:#${c}" class="${a[AV_TARGET] === c ? 'on' : ''}" aria-label="#${c}"></button>`).join('')}</div>
     <div class="avcredit">${t('avCredit')}</div>
   </div>`;
 }
 function bindAvPicker(a){
-  let tm = null;
-  const upd = (now) => { clearTimeout(tm); const go = () => { const img = $('#avImg'); if (img) img.src = avatarUrl(a, $('#jname')?.value.trim() || 'quiz'); }; now ? go() : tm = setTimeout(go, 120); };
-  document.querySelectorAll('.avpick input[data-av]').forEach(r => r.oninput = () => { a[r.dataset.av] = +r.value; avSave(a); upd(); });
+  const upd = () => { const img = $('#avImg'); if (img) img.src = avatarUrl(a); };
+  const mark = () => {
+    document.querySelectorAll('#avGrid [data-sw]').forEach(b => b.classList.toggle('on', b.dataset.sw === a[AV_TARGET]));
+    document.querySelectorAll('.avt [data-tgt]').forEach(b => { b.classList.toggle('on', b.dataset.tgt === AV_TARGET); b.querySelector('i').style.background = '#' + a[b.dataset.tgt]; });
+  };
+  document.querySelectorAll('.avt [data-tgt]').forEach(b => b.onclick = () => { AV_TARGET = b.dataset.tgt; mark(); });
+  document.querySelectorAll('#avGrid [data-sw]').forEach(b => b.onclick = () => { a[AV_TARGET] = b.dataset.sw; avSave(a); mark(); upd(); });
   document.querySelectorAll('.avpick [data-g]').forEach(b => b.onclick = () => {
-    a.g = b.dataset.g; avSave(a); document.querySelectorAll('.avpick [data-g]').forEach(x => x.classList.toggle('on', x === b)); upd(true);
+    a.g = b.dataset.g; avSave(a); document.querySelectorAll('.avpick [data-g]').forEach(x => x.classList.toggle('on', x === b)); upd();
   });
-  const nm = $('#jname'); if (nm) nm.addEventListener('input', () => upd());
-  upd(true);
+  $('#avRoll').onclick = e => { a.seed = newSeed(); avSave(a); upd(); const b = e.currentTarget; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); };
 }
 
 /* ====== Quiz-Editor ====== */
