@@ -23,7 +23,10 @@ auch auf dem Handy, deshalb können Spieler auch remote ohne Blick auf den Beame
 
 ## Quiz mit einer KI erstellen
 
-Lass dir das Quiz von einer beliebigen KI im Quiz-Format unten schreiben und füge die Antwort auf der Startseite ein.
+**Direkt auf der Seite:** „✦ Quiz mit KI erstellen“ nutzt Google Gemini mit einem kostenlosen API-Schlüssel von
+[aistudio.google.com/apikey](https://aistudio.google.com/apikey). Der Schlüssel bleibt im Browser (`localStorage`).
+
+**Oder von Hand:** Lass dir das Quiz von einer beliebigen KI im Quiz-Format unten schreiben und füge die Antwort auf der Startseite ein.
 Text vor oder nach dem JSON und Markdown-Codeblöcke stören nicht.
 
 **Bilder:** Statt einer Bild-URL kann eine Frage `image_search` mit einem englischen Wikipedia-Artikeltitel enthalten.

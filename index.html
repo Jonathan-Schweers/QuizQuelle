@@ -3,75 +3,154 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#101828">
+<meta name="theme-color" content="#190e2c">
 <title>QuizQuelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Josefin+Sans:wght@400;600;700&family=Poiret+One&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
-:root{--bg:#101828;--card:#22304d;--line:#34446a;--fg:#f4f6fb;--muted:#9aa6bf;--accent:#7c5cff;--red:#e5484d;--blue:#2f7de1;--yellow:#d99a0b;--green:#2ea44f}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 20% 0%,#2a2060,var(--bg) 60%) fixed;color:var(--fg);min-height:100vh}
-#app{min-height:100vh;display:flex;flex-direction:column}
-h1,h2,h3{margin:0}
-.logo{font-size:2.6rem;font-weight:900;letter-spacing:-.02em;margin:.6em 0;text-align:center}.logo span{color:var(--accent)}
-.home{max-width:920px;margin:0 auto;padding:1rem;width:100%}
-.cards{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.card{background:var(--card);border-radius:16px;padding:1.25rem;display:flex;flex-direction:column;gap:.75rem;box-shadow:0 10px 30px #0004}
-input,textarea{font:inherit;padding:.8rem 1rem;border-radius:10px;border:2px solid var(--line);background:#141d31;color:var(--fg);width:100%}
-input:focus,textarea:focus{outline:none;border-color:var(--accent)}
-#jcode{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:1.4rem;text-align:center}
+:root{
+  --bg:#190e2c;--bg2:#143a36;--panel1:#245850;--panel2:#173d38;--gold:#c9a45c;--gold-hi:#f0dca0;--gold-lo:#8a6a2f;
+  --cream:#efe6cf;--muted:#a9c2b6;--line:rgba(201,164,92,.5);
+  --ok:#3e7d58;--no:#a8433a;
+  --deco:"Poiret One","Josefin Sans",system-ui,sans-serif;
+  --sans:"Josefin Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --goldgrad:linear-gradient(180deg,var(--gold-hi),var(--gold) 45%,var(--gold-lo));
+  --ring:linear-gradient(135deg,var(--gold-hi),var(--gold-lo) 30%,var(--gold) 55%,var(--gold-lo) 80%,var(--gold-hi));
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}h1,h2,h3{margin:0;font-weight:700}
+body{font-family:var(--sans);color:var(--cream);min-height:100vh;background-color:var(--bg);
+  background-image:
+    repeating-radial-gradient(circle at 14% 118%,transparent 0 38px,rgba(201,164,92,.022) 38px 39px),
+    repeating-conic-gradient(from -58deg at 14% 118%,rgba(201,164,92,.02) 0 2.5deg,transparent 2.5deg 11deg),
+    radial-gradient(ellipse 70% 60% at 78% 8%,#2e1b4f 0%,transparent 70%),
+    radial-gradient(ellipse 50% 50% at 6% 92%,#221440 0%,transparent 70%),
+    linear-gradient(160deg,#21123a,var(--bg) 60%,#110920);
+  background-attachment:fixed;}
+/* Art-déco-Rahmen oben und unten */
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:90px;z-index:20;pointer-events:none;opacity:.9;
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2260%22%20height%3D%2290%22%20viewBox%3D%220%200%2060%2090%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23c9a45c%22/%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23c9a45c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c9a45c%22%20stop-opacity%3D%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%20%3Cg%20fill%3D%22none%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22square%22%3E%20%3Cpath%20stroke%3D%22%23c9a45c%22%20d%3D%22M6.5%204.5H34.5V32.5H6.5Z%20M6.5%204.5L20.5%2018.5%20M20.5%2018.5H60%20M34.5%2032.5H60%20M34.5%2046.5H48.5V32.5%22/%3E%20%3Cpath%20stroke%3D%22url%28%23f%29%22%20d%3D%22M20.5%2018.5V88%20M34.5%2032.5V88%22/%3E%3C/g%3E%3C/svg%3E") left top/60px 90px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2260%22%20height%3D%2290%22%20viewBox%3D%220%200%2060%2090%22%3E%3Cg%20transform%3D%22translate%2860%200%29%20scale%28-1%201%29%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23c9a45c%22/%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23c9a45c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c9a45c%22%20stop-opacity%3D%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%20%3Cg%20fill%3D%22none%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22square%22%3E%20%3Cpath%20stroke%3D%22%23c9a45c%22%20d%3D%22M6.5%204.5H34.5V32.5H6.5Z%20M6.5%204.5L20.5%2018.5%20M20.5%2018.5H60%20M34.5%2032.5H60%20M34.5%2046.5H48.5V32.5%22/%3E%20%3Cpath%20stroke%3D%22url%28%23f%29%22%20d%3D%22M20.5%2018.5V88%20M34.5%2032.5V88%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") right top/60px 90px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2230%22%20height%3D%2216%22%20viewBox%3D%220%200%2030%2016%22%3E%3Cpath%20d%3D%22M0%2015.5H1L15%201.5L29%2015.5H30%22%20fill%3D%22none%22%20stroke%3D%22%23c9a45c%22%20stroke-width%3D%221%22/%3E%3C/svg%3E") 50% 17px/30px 16px no-repeat,
+    linear-gradient(#c9a45c,#c9a45c) 60px 18px/calc(100% - 120px) 1px no-repeat,
+    linear-gradient(#c9a45c,#c9a45c) 60px 32px/calc(50% - 75px) 1px no-repeat,
+    linear-gradient(#c9a45c,#c9a45c) right 60px top 32px/calc(50% - 75px) 1px no-repeat}
+body::before{top:0}
+body::after{bottom:0;transform:scaleY(-1)}
+#app{min-height:100vh;display:flex;flex-direction:column;padding:44px 0}
+a{color:var(--gold-hi)}code{color:var(--gold-hi)}
+
+.logo{font-family:"Italiana","Bodoni Moda","Didot",Georgia,serif;font-size:clamp(2.8rem,7.5vw,4.4rem);font-weight:400;letter-spacing:.05em;margin:.5em 0 .1em;text-align:center;
+  background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{font-weight:400}
+.logo::after{content:"";display:block;margin:.3em auto 0;width:min(440px,72%);height:22px;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2022%2022%22%3E%3Cpath%20d%3D%22M11%200Q12.6%209.4%2022%2011Q12.6%2012.6%2011%2022Q9.4%2012.6%200%2011Q9.4%209.4%2011%200Z%22%20fill%3D%22%23e0c27a%22/%3E%3C/svg%3E") center/22px 22px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) left center/calc(50% - 18px) 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) right center/calc(50% - 18px) 1px no-repeat}
+.home{max-width:960px;margin:0 auto;padding:1rem 2.6rem;width:100%}
+.cards{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+
+/* Panels mit Goldrahmen */
+.card,.joinbar,.lbrow{border:2px solid transparent;border-radius:16px;
+  background:
+    repeating-radial-gradient(circle at 100% 100%,transparent 0 22px,rgba(240,220,160,.05) 22px 23px) padding-box,
+    linear-gradient(160deg,var(--panel1),var(--panel2)) padding-box,
+    var(--ring) border-box;
+  box-shadow:0 0 0 4px rgba(25,14,44,.9),0 0 0 5px var(--line),0 14px 34px #0008}
+.card{padding:1.4rem;display:flex;flex-direction:column;gap:.8rem}
+.card h2{align-self:flex-start;margin:-1.4rem 0 .2rem -.2rem;padding:.45rem 1.4rem .35rem;border-radius:0 0 12px 12px;
+  background:var(--goldgrad);color:#16332f;font-size:.95rem;letter-spacing:.18em;text-transform:uppercase}
+
+input,textarea,select{font:inherit;padding:.8rem 1rem;border-radius:10px;border:1px solid var(--line);background:#0f2c29;color:var(--cream);width:100%}
+input::placeholder,textarea::placeholder{color:#7f9c91}
+input:focus,textarea:focus{outline:none;border-color:var(--gold-hi);box-shadow:0 0 0 3px rgba(201,164,92,.25)}
+#jcode{text-transform:uppercase;letter-spacing:.35em;font-weight:700;font-size:1.4rem;text-align:center}
 textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.85rem;resize:vertical}
-.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:.8rem 1.2rem;background:var(--accent);color:#fff;cursor:pointer;transition:transform .08s,filter .15s}
-.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}.btn.ghost{background:transparent;border:2px solid var(--line)}.btn.big{font-size:1.15rem;padding:1rem 1.4rem}
-.file{display:block;text-align:center;padding:.8rem;border:2px dashed var(--line);border-radius:10px;cursor:pointer;color:var(--muted)}
-.row{display:flex;gap:.5rem;flex-wrap:wrap}.row>*{flex:1}
-.err{color:#ff8a8a;margin:0;min-height:1em;font-size:.9rem}.muted{color:var(--muted)}.small{font-size:.85rem}
+.btn{font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.9rem;border:1px solid var(--gold-hi);border-radius:999px;padding:.8rem 1.4rem;
+  background:var(--goldgrad);color:#16332f;cursor:pointer;box-shadow:inset 0 1px 0 #fff6,0 3px 10px #0006;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:rgba(0,0,0,.25);color:var(--gold-hi);border-color:var(--line)}
+.btn.big{font-size:1.05rem;padding:1rem 1.6rem}
+.file{display:block;text-align:center;padding:.8rem;border:1px dashed var(--gold);border-radius:10px;cursor:pointer;color:var(--gold-hi);letter-spacing:.05em}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}.row>*{flex:1}
+.err{color:#ffb4a3;margin:0;min-height:1em;font-size:.9rem}.muted{color:var(--muted)}.small{font-size:.85rem}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;gap:1rem}
-.spinner{width:48px;height:48px;border:5px solid #fff3;border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.thumb{max-height:70px;max-width:120px;border-radius:6px;margin:.25rem 0}
-.qlist{margin:0;padding-left:1.4rem;max-height:40vh;overflow:auto;color:var(--muted)}.qlist li{margin:.25rem 0}
-.status{position:fixed;bottom:.6rem;right:.8rem;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;z-index:5}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--green)}.dot.off{background:var(--red)}
-/* host */
-.host{flex:1;display:flex;flex-direction:column;padding:1.5rem 2rem;gap:1.25rem;max-width:1400px;margin:0 auto;width:100%}
-.joinbar{display:flex;align-items:center;justify-content:space-between;gap:2rem;background:var(--card);border-radius:20px;padding:1.5rem 2rem;flex-wrap:wrap}
-.code{font-size:clamp(3rem,8vw,6rem);font-weight:900;letter-spacing:.12em;line-height:1.05}
-.url{font-size:1.3rem;font-weight:700;word-break:break-all}
-.qr img{width:210px;height:210px;background:#fff;border-radius:12px;padding:6px;image-rendering:pixelated;display:block}
-.chips{display:flex;flex-wrap:wrap;gap:.6rem;align-content:flex-start;flex:1}.chip{background:#ffffff1c;padding:.5rem 1rem;border-radius:999px;font-weight:700;animation:pop .3s}
+.center h2{font-family:var(--deco);font-size:1.9rem;letter-spacing:.06em;color:var(--gold-hi)}
+.spinner{width:52px;height:52px;border:3px solid rgba(201,164,92,.25);border-top-color:var(--gold-hi);border-bottom-color:var(--gold);border-radius:50%;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.qlist{margin:0;padding-left:1.6rem;max-height:40vh;overflow:auto;color:var(--muted)}.qlist li{margin:.35rem 0}.qlist li::marker{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem}
+label.f{display:flex;flex-direction:column;gap:.3rem;font-size:.8rem;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+label.f input,label.f select{text-transform:none;letter-spacing:normal;font-size:1rem}
+.chk{display:flex;align-items:center;gap:.6rem;color:var(--cream)}.chk input{width:auto;accent-color:var(--gold)}
+.explain{border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;background:rgba(12,37,35,.45);font-size:.92rem;line-height:1.45}
+.explain strong{color:var(--gold-hi);letter-spacing:.06em}.explain p{margin:.4rem 0}.explain ol{margin:.3rem 0;padding-left:1.3rem}.explain li{margin:.2rem 0}.explain li::marker{color:var(--gold)}
+.thumb{max-height:70px;max-width:120px;border-radius:6px;margin:.25rem 0;border:1px solid var(--line)}
+.status{position:fixed;bottom:46px;right:.8rem;font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;z-index:5;letter-spacing:.08em;text-transform:uppercase}
+.dot{width:9px;height:9px;border-radius:50%;background:#6fd39a;box-shadow:0 0 6px #6fd39a}.dot.off{background:#e57062;box-shadow:0 0 6px #e57062}
+
+/* Host */
+.host{flex:1;display:flex;flex-direction:column;padding:1.5rem 3.6rem;gap:1.25rem;max-width:1400px;margin:0 auto;width:100%}
+.joinbar{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.5rem 2.2rem;flex-wrap:wrap}
+.joinbar .muted{text-transform:uppercase;letter-spacing:.15em;font-size:.8rem}
+.code{font-size:clamp(3rem,8vw,6rem);font-weight:700;letter-spacing:.14em;line-height:1.1;
+  background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.url{font-size:1.3rem;font-weight:600;word-break:break-all}
+.qr img{width:210px;height:210px;background:var(--cream);border-radius:10px;padding:8px;image-rendering:pixelated;display:block;
+  border:2px solid var(--gold);box-shadow:0 0 0 4px #173d38,0 0 0 5px var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;align-content:flex-start;flex:1}
+.chip{background:#173d38;border:1px solid var(--line);padding:.5rem 1.1rem;border-radius:999px;font-weight:600;letter-spacing:.04em;animation:pop .3s}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
-.bigtitle{font-size:clamp(1.6rem,3.5vw,2.8rem);font-weight:800;text-align:center}
-.qtop{display:flex;justify-content:space-between;color:var(--muted);font-weight:700}
-.qtext{font-size:clamp(1.4rem,3.4vw,2.8rem);text-align:center;background:#fff;color:#111;border-radius:16px;padding:1rem 1.5rem;font-weight:800}
-.qimg{max-height:32vh;max-width:100%;object-fit:contain;align-self:center;border-radius:12px}
+.bigtitle{font-family:var(--deco);font-size:clamp(1.8rem,3.8vw,3rem);font-weight:400;text-align:center;letter-spacing:.06em;color:var(--gold-hi)}
+.qtop{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem}
+.qtext{font-size:clamp(1.4rem,3.3vw,2.7rem);text-align:center;color:#16332f;border-radius:14px;padding:1.1rem 1.6rem;font-weight:700;
+  background:linear-gradient(180deg,#f6efdc,#e8dcbc);border:2px solid var(--gold);box-shadow:0 0 0 4px #173d38,0 0 0 5px var(--line),0 10px 24px #0007}
+.qimg{max-height:32vh;max-width:100%;object-fit:contain;align-self:center;border-radius:10px;border:2px solid var(--gold);box-shadow:0 0 0 4px #173d38,0 0 0 5px var(--line)}
 .timerwrap{display:flex;align-items:center;gap:1rem}
-.timer{font-size:2rem;font-weight:900;background:var(--accent);border-radius:50%;width:4.2rem;height:4.2rem;display:grid;place-items:center;flex:none}
-.bar{flex:1;height:12px;background:#ffffff1a;border-radius:99px;overflow:hidden}.bar>div{height:100%;background:var(--accent);transition:width .2s linear;width:100%}
+.timer{font-size:1.9rem;font-weight:700;width:4.4rem;height:4.4rem;display:grid;place-items:center;flex:none;border-radius:50%;color:var(--gold-hi);
+  background:radial-gradient(circle,#1d4a44 58%,transparent 60%),var(--ring);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
+.bar{flex:1;height:10px;background:#0f2c29;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--goldgrad);transition:width .2s linear;width:100%}
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.ans{border-radius:14px;padding:1rem 1.25rem;font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:1rem;min-height:5rem;color:#fff;border:0;font-family:inherit;text-align:left;transition:opacity .3s}
-.ans .shape{font-size:1.5em;opacity:.9;flex:none}.ans .cnt{margin-left:auto;font-size:1.3em}
-.ans.dim{opacity:.3}.ans.ok{outline:5px solid #fff;outline-offset:-5px}
-.red{background:var(--red)}.blue{background:var(--blue)}.yellow{background:var(--yellow)}.green{background:var(--green)}
+.ans{border-radius:14px;padding:1rem 1.25rem;font-size:clamp(1.1rem,2.2vw,1.75rem);font-weight:700;display:flex;align-items:center;gap:1rem;min-height:5rem;
+  color:var(--hi,#fff8e6);text-shadow:0 1px 2px rgba(0,0,0,.45);border:2px solid var(--rim,var(--gold));font-family:inherit;text-align:left;transition:opacity .3s;
+  box-shadow:inset 0 0 0 4px rgba(12,37,35,.35),inset 0 0 0 5px rgba(240,220,160,.35),0 6px 16px #0006;
+  background-image:repeating-radial-gradient(circle at 100% 100%,transparent 0 16px,rgba(255,255,255,.06) 16px 17px),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.15))}
+.ans .shape{flex:none;width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;font-size:1em;color:var(--hi,var(--gold-hi));text-shadow:none;
+  background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.12)}
+.ans .cnt{margin-left:auto;font-size:1.3em}
+.ans.dim{opacity:.3}.ans.ok{border-color:var(--gold-hi);box-shadow:0 0 0 3px var(--gold-hi),0 0 24px rgba(240,220,160,.5)}
+.red{--c:#04b8a6;--hi:#5ff3e3;--rim:var(--gold)}
+.blue{--c:#d65208;--hi:#ffc09a;--rim:#ff7d33}
+.yellow{--c:#561ca6;--hi:#b07bff;--rim:var(--gold)}
+.green{--c:#5c9a05;--hi:#c2ff3d;--rim:#8fd61f}
+.red,.blue,.yellow,.green{background-color:var(--c)}
 .controls{display:flex;justify-content:flex-end;gap:.75rem;flex-wrap:wrap}
-.lb{display:flex;flex-direction:column;gap:.6rem;max-width:820px;width:100%;margin:0 auto}
-.lbrow{display:flex;align-items:center;gap:1rem;background:var(--card);border-radius:12px;padding:.9rem 1.25rem;font-size:1.35rem;font-weight:700;animation:pop .3s backwards}
-.lbrow .pos{width:2.2ch;color:var(--muted)}.lbrow .nm{flex:1;word-break:break-word}.lbrow .plus{color:#7ee2a0;font-size:1rem}
+.lb{display:flex;flex-direction:column;gap:.9rem;max-width:820px;width:100%;margin:0 auto}
+.lbrow{display:flex;align-items:center;gap:1rem;padding:.85rem 1.4rem;font-size:1.3rem;font-weight:600;animation:pop .3s backwards;box-shadow:0 6px 16px #0006}
+.lbrow .pos{width:2.2ch;font-family:var(--deco);font-size:1.5em;color:var(--gold-hi)}.lbrow .nm{flex:1;word-break:break-word}.lbrow .plus{color:#9fe3b9;font-size:1rem}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin-top:1rem}
 .pod{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:min(30%,220px)}
-.pod .blk{width:100%;border-radius:12px 12px 0 0;display:grid;place-items:center;font-size:2.5rem;font-weight:900}
-.p1 .blk{height:200px;background:#d4a72c}.p2 .blk{height:150px;background:#8d99b3}.p3 .blk{height:110px;background:#b0703a}
-.pod .nm{font-weight:800;font-size:1.25rem;text-align:center;word-break:break-word}
-table.res{border-collapse:collapse;width:100%;max-width:820px;margin:0 auto}table.res td,table.res th{padding:.4rem .6rem;border-bottom:1px solid var(--line);text-align:left}
-/* player */
-.player{flex:1;display:flex;flex-direction:column;padding:1rem;gap:1rem;max-width:640px;margin:0 auto;width:100%}
-.player .ans{min-height:6.5rem;font-size:1.05rem;cursor:pointer;flex-direction:column;justify-content:center;text-align:center;gap:.35rem}
+.pod .blk{width:100%;border-radius:10px 10px 0 0;display:grid;place-items:center;font-family:var(--deco);font-size:3rem;color:#16332f;border:2px solid var(--gold-hi);border-bottom:0;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 14px)}
+.p1 .blk{height:200px;background-color:#d2ad5e}.p2 .blk{height:150px;background-color:#b8c2bd}.p3 .blk{height:110px;background-color:#b27a46}
+.pod .nm{font-weight:700;font-size:1.25rem;text-align:center;word-break:break-word}
+table.res{border-collapse:collapse;width:100%;max-width:820px;margin:0 auto}
+table.res td,table.res th{padding:.5rem .7rem;border-bottom:1px solid var(--line);text-align:left}
+table.res th{color:var(--gold);text-transform:uppercase;letter-spacing:.12em;font-size:.8rem}
+
+/* Spieler */
+.player{flex:1;display:flex;flex-direction:column;padding:1rem 2.6rem;gap:1rem;max-width:640px;margin:0 auto;width:100%}
+.player .ans{min-height:6.5rem;font-size:1.05rem;cursor:pointer;flex-direction:column;justify-content:center;text-align:center;gap:.5rem}
 .player .answers{flex:1;align-content:stretch}
-.ptext{font-size:1.25rem;font-weight:800;text-align:center}
-.ptimer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:700}
-.result{border-radius:20px;padding:1.6rem;font-size:1.8rem;font-weight:900;width:100%}
-.result.ok{background:var(--green)}.result.no{background:var(--red)}.result.none{background:var(--line)}
+.ptext{font-size:1.25rem;font-weight:700;text-align:center}
+.ptimer{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem}
+.result{border-radius:16px;padding:1.6rem;font-size:1.8rem;font-weight:700;width:100%;border:2px solid var(--gold);box-shadow:0 0 0 4px #173d38,0 0 0 5px var(--line)}
+.result.ok{background:var(--ok)}.result.no{background:var(--no)}.result.none{background:#24564e}
 .bigicon{font-size:4rem;line-height:1}
-.pname{position:fixed;bottom:.6rem;left:.8rem;font-size:.85rem;color:var(--muted)}
+.pname{position:fixed;bottom:46px;left:.8rem;font-size:.8rem;color:var(--muted);letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -171,9 +250,10 @@ function renderHome(prefCode = '', msg = ''){
         <p id="jerr" class="err">${esc(msg)}</p>
       </section>
       ${prefCode ? '' : `<section class="card"><h2>Quiz hosten</h2>
+        <button id="qai" class="btn big">✦ Quiz mit KI erstellen</button>
         <label class="file">Quiz-Datei (.json) wählen<input type="file" id="qfile" accept=".json,application/json" hidden></label>
         <textarea id="qtext" placeholder='oder JSON hier einfügen: {"title":"…","questions":[…]}'></textarea>
-        <div class="row"><button id="qload" class="btn">Laden</button><button id="qdemo" class="btn ghost">Demo-Quiz</button></div>
+        <div class="row"><button id="qload" class="btn ghost">JSON laden</button><button id="qdemo" class="btn ghost">Demo-Quiz</button></div>
         <p id="qerr" class="err"></p>
       </section>`}
     </div></div>`;
@@ -190,6 +270,7 @@ function renderHome(prefCode = '', msg = ''){
   const load = txt => { try { prepareQuiz(normalizeQuiz(parseJsonLoose(txt))); } catch(e){ $('#qerr').textContent = 'Fehler: ' + e.message; } };
   $('#qload').onclick = () => load($('#qtext').value);
   $('#qdemo').onclick = () => renderHostSetup(normalizeQuiz(DEMO));
+  $('#qai').onclick = () => renderGenerator();
   $('#qfile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(load); };
 }
 
@@ -465,6 +546,119 @@ function playerEnd(m){
     ${r ? `<h2>Platz ${r.r} von ${m.total}</h2><p>${r.s} Punkte</p>` : '<h2>Quiz beendet</h2>'}
     <div class="lb">${m.podium.map((p, i) => `<div class="lbrow"><span class="pos">${i + 1}</span><span class="nm">${esc(p.name)}</span><span>${p.score}</span></div>`).join('')}</div></div>`);
   try { P.client.end(); } catch(e){}
+}
+
+/* ====== Quiz mit Gemini erstellen ====== */
+const lstore = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
+};
+const G = { topic: '', count: 10, diff: 'mittel', time: 20, lang: 'Deutsch', images: true, extra: '' };
+
+function makePrompt(){
+  const img = G.images;
+  return `Erstelle ein Multiple-Choice-Quiz.
+Thema: ${G.topic}
+Anzahl Fragen: ${G.count}
+Schwierigkeit: ${G.diff}
+Sprache der Fragen und Antworten: ${G.lang}
+${G.extra ? 'Zusätzliche Wünsche: ' + G.extra + '\n' : ''}
+Regeln:
+- Jede Frage hat 2 bis 4 kurze Antworten (max. ca. 60 Zeichen), in der Regel genau eine richtig.
+- Verteile die Position der richtigen Antwort zufällig.
+- Fakten müssen stimmen, Fragen müssen eindeutig sein. Fragen kurz halten (max. ca. 120 Zeichen).
+${img ? `- Gib bei etwa der Hälfte der Fragen, zu denen ein Foto passt (Orte, Bauwerke, Tiere, Pflanzen, Kunstwerke, historische Personen, Objekte), das Feld "image_search" an: der exakte Titel eines englischen Wikipedia-Artikels, dessen Hauptbild passt.
+- Das Bild ergänzt die Frage, darf die Lösung aber nicht verraten. Ausnahme: Fragen wie „Was zeigt dieses Bild?“.` : '- Keine Bilder verwenden.'}
+
+Antworte AUSSCHLIESSLICH mit JSON in genau diesem Format:
+{"title":"…","questions":[{"q":"…","answers":["…","…","…","…"],"correct":0,"time":${G.time}${img ? ',"image_search":"…"' : ''}}]}
+"correct" ist der Index der richtigen Antwort, beginnend bei 0.${img ? ' "image_search" weglassen, wenn kein Bild passt.' : ''}`;
+}
+
+async function geminiModel(key){
+  const saved = lstore.get('ql_gemini_model'); if (saved) return saved;
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || 'Key ungültig');
+  const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''))
+    .filter(id => /^gemini/.test(id) && !/tts|image|live|audio|embed|transcribe|translate|omni/.test(id));
+  const flash = ids.filter(id => /flash/.test(id) && !/lite|preview|exp/.test(id)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  const pick = flash[0] || ids.find(id => /flash/.test(id)) || ids[0];
+  if (!pick) throw new Error('Kein passendes Gemini-Modell gefunden.');
+  return pick;
+}
+async function askGemini(key, prompt){
+  const model = await geminiModel(key);
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+  });
+  const j = await r.json();
+  if (!r.ok) {
+    if (r.status === 429) throw new Error('Das kostenlose Kontingent ist gerade ausgeschöpft. Bitte in ein paar Minuten erneut versuchen.');
+    if (r.status === 404) lstore.set('ql_gemini_model', null);
+    throw new Error(j.error?.message || ('Fehler ' + r.status));
+  }
+  return (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
+}
+
+function renderGenerator(errMsg = ''){
+  setTick(null);
+  const key = lstore.get('ql_gemini_key') || '';
+  app.innerHTML = `<div class="home">
+    <h1 class="logo">Quiz<span>Quelle</span></h1>
+    <section class="card">
+      <h2>Quiz mit KI erstellen</h2>
+      <label class="f">Thema <input id="gtopic" value="${esc(G.topic)}" placeholder="z. B. Hauptstädte Europas, Photosynthese, 80er-Musik"></label>
+      <div class="grid2">
+        <label class="f">Fragen <input id="gcount" type="number" min="1" max="40" value="${G.count}"></label>
+        <label class="f">Sekunden pro Frage <input id="gtime" type="number" min="5" max="240" value="${G.time}"></label>
+        <label class="f">Schwierigkeit <select id="gdiff">${['leicht','mittel','schwer','gemischt'].map(d => `<option ${d === G.diff ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+        <label class="f">Sprache <input id="glang" value="${esc(G.lang)}"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="gimg" ${G.images ? 'checked' : ''}> Passende Bilder von Wikipedia</label>
+      <label class="f">Weitere Wünsche (optional) <input id="gextra" value="${esc(G.extra)}" placeholder="z. B. für 10-Jährige, mit Fun Facts"></label>
+
+      <div class="explain">
+        <strong>Kostenloser Gemini-Schlüssel</strong>
+        <p>Das Quiz schreibt Googles KI Gemini. Dafür brauchst du einmalig einen kostenlosen API-Schlüssel:</p>
+        <ol>
+          <li>Öffne <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> und melde dich mit deinem Google-Konto an.</li>
+          <li>Klicke auf „API-Schlüssel erstellen“ (englisch: „Create API key“).</li>
+          <li>Kopiere den Schlüssel (er beginnt mit „AIza…“) und füge ihn unten ein.</li>
+        </ol>
+        <p class="small muted">Der Schlüssel bleibt nur in diesem Browser gespeichert und wird nur an Google geschickt. Die kostenlose Stufe hat ein Tageslimit. Google darf Eingaben aus der kostenlosen Stufe zur Verbesserung seiner Produkte verwenden, gib also keine vertraulichen Inhalte ein.</p>
+      </div>
+      <label class="f">Gemini-API-Schlüssel <input id="gkey" type="password" value="${esc(key)}" placeholder="AIza…" autocomplete="off"></label>
+      ${key ? '<p class="small muted" style="margin:0">Schlüssel gespeichert · <a href="#" id="gdel">löschen</a></p>' : ''}
+
+      <button class="btn big" id="ggo">Quiz erstellen</button>
+      <p class="err" id="gerr">${esc(errMsg)}</p>
+      <button class="btn ghost" id="gback">← Zurück</button>
+    </section></div>`;
+
+  const read = () => {
+    G.topic = $('#gtopic').value.trim(); G.count = Math.max(1, Math.min(40, +$('#gcount').value || 10));
+    G.time = Math.max(5, Math.min(240, +$('#gtime').value || 20)); G.diff = $('#gdiff').value;
+    G.lang = $('#glang').value.trim() || 'Deutsch'; G.images = $('#gimg').checked; G.extra = $('#gextra').value.trim();
+    const k = $('#gkey').value.trim();
+    if (k !== (lstore.get('ql_gemini_key') || '')) { lstore.set('ql_gemini_key', k || null); lstore.set('ql_gemini_model', null); }
+  };
+  $('#gback').onclick = () => { read(); renderHome(); };
+  if ($('#gdel')) $('#gdel').onclick = e => { e.preventDefault(); lstore.set('ql_gemini_key', null); lstore.set('ql_gemini_model', null); read(); $('#gkey').value = ''; renderGenerator(); };
+  $('#ggo').onclick = async () => {
+    read();
+    const err = m => $('#gerr').textContent = m;
+    if (!G.topic) return err('Bitte ein Thema eingeben.');
+    const key = lstore.get('ql_gemini_key');
+    if (!key) return err('Bitte zuerst deinen Gemini-Schlüssel einfügen (Anleitung oben).');
+    const btn = $('#ggo'); btn.disabled = true; btn.textContent = 'Gemini schreibt das Quiz…'; err('');
+    try {
+      const raw = parseJsonLoose(await askGemini(key, makePrompt()));
+      raw.time = raw.time || G.time;
+      prepareQuiz(normalizeQuiz(raw));
+    } catch(e){ btn.disabled = false; btn.textContent = 'Quiz erstellen'; err('Fehler: ' + e.message); }
+  };
 }
 
 /* ====== Quiz laden & Bilder ====== */
