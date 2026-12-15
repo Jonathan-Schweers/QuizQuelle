@@ -159,11 +159,11 @@ input[type=range]{width:100%;accent-color:var(--gold);padding:0;border:0;backgro
 .avpick{display:flex;flex-direction:column;gap:.7rem;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}
 .avtop{display:flex;flex-direction:column;gap:.7rem;align-items:center}
 .avprev{position:relative;flex:none}
-.av{width:2rem;height:2rem;border-radius:50%;border:1px solid var(--gold);background:#2a1a46;object-fit:cover;flex:none;vertical-align:middle}
-.av.big{width:6.5rem;height:6.5rem;border-width:2px;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
-.av.huge{width:9rem;height:9rem;border-width:2px;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--line)}
+.av{width:2rem;height:2rem;object-fit:contain;flex:none;vertical-align:middle;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.av.big{width:7rem;height:7rem}
+.av.huge{width:9.5rem;height:9.5rem}
 .av.sm{width:1.6rem;height:1.6rem;margin-right:.5rem}
-.av.pod-av{width:4.5rem;height:4.5rem;border-width:2px}
+.av.pod-av{width:4.8rem;height:4.8rem}
 .lbrow .av{width:2.6rem;height:2.6rem}
 .chip{display:inline-flex;align-items:center;gap:.5rem}.chip .av{margin-left:-.6rem}
 .reroll{position:absolute;right:-.3rem;bottom:-.3rem;width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--gold-hi);background:var(--goldgrad);color:#22123a;font-size:1.15rem;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #0008;line-height:1}
@@ -190,7 +190,14 @@ td.tdn .av{vertical-align:middle}
 .avb{opacity:.28;filter:grayscale(.6);transition:opacity .35s,filter .35s,transform .35s}
 .avb .av{width:3rem;height:3rem}
 .avb.done{opacity:1;filter:none;transform:translateY(-4px)}
-.avini{display:inline-grid;place-items:center;font-weight:700;color:var(--gold-hi)}
+.avini{display:inline-grid;place-items:center;font-weight:700;color:var(--gold-hi);border-radius:50%;border:1px solid var(--gold);background:#2a1a46;filter:none}
+.gprog{display:flex;flex-direction:column;gap:.4rem}
+.gprog .bar{flex:none;height:12px}
+.gprog.wait .bar>div{width:35%!important;animation:gwait 1.3s ease-in-out infinite alternate}
+@keyframes gwait{from{margin-left:0}to{margin-left:65%}}
+.gstat{color:var(--gold);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+.glast{min-height:1.2em;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.autotg{margin-right:auto;font-size:.9rem;color:var(--muted)}
 .thumb{max-height:70px;max-width:120px;border-radius:6px;margin:.25rem 0;border:1px solid var(--line)}
 .status{position:fixed;bottom:46px;right:.8rem;font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;z-index:5;letter-spacing:.08em;text-transform:uppercase}
 .dot{width:9px;height:9px;border-radius:50%;background:#6fd39a;box-shadow:0 0 6px #6fd39a}.dot.off{background:#e57062;box-shadow:0 0 6px #e57062}
@@ -307,7 +314,7 @@ const I18N = {
     keyStep3: 'Kopiere den Schlüssel (er beginnt mit „AIza…“) und füge ihn unten ein.',
     keyNote: 'Der Schlüssel bleibt nur in diesem Browser gespeichert und wird nur an Google geschickt. Die kostenlose Stufe hat ein Tageslimit. Google darf Eingaben aus der kostenlosen Stufe zur Verbesserung seiner Produkte verwenden, gib also keine vertraulichen Inhalte ein.',
     keyLabel: 'Gemini-API-Schlüssel', keySaved: 'Schlüssel gespeichert', del: 'löschen', create: 'Quiz erstellen', back: '← Zurück',
-    needTopic: 'Bitte ein Thema eingeben.', needKey: 'Bitte zuerst deinen Gemini-Schlüssel einfügen (Anleitung oben).', writing: 'Gemini schreibt das Quiz…',
+    needTopic: 'Bitte ein Thema eingeben.', autoplay: 'Automatisch weiter', progStart: 'Gemini denkt nach…', progQ: (a, b) => `${a} von ${b} Fragen geschrieben…`, needKey: 'Bitte zuerst deinen Gemini-Schlüssel einfügen (Anleitung oben).', writing: 'Gemini schreibt das Quiz…',
     quota: 'Das kostenlose Kontingent ist gerade ausgeschöpft. Bitte in ein paar Minuten erneut versuchen.', badKey: 'Schlüssel ungültig', noModel: 'Kein passendes Gemini-Modell gefunden.',
     connected: 'verbunden', reconnecting: 'verbinde neu…',
     demoQuiz: { title: 'Demo-Quiz', questions: [
@@ -347,7 +354,7 @@ const I18N = {
     keyStep3: 'Copy the key (it starts with “AIza…”) and paste it below.',
     keyNote: 'The key is only stored in this browser and only sent to Google. The free tier has a daily limit. Google may use inputs from the free tier to improve its products, so don’t enter anything confidential.',
     keyLabel: 'Gemini API key', keySaved: 'Key saved', del: 'delete', create: 'Create quiz', back: '← Back',
-    needTopic: 'Please enter a topic.', needKey: 'Please paste your Gemini key first (see instructions above).', writing: 'Gemini is writing the quiz…',
+    needTopic: 'Please enter a topic.', autoplay: 'Auto-advance', progStart: 'Gemini is thinking…', progQ: (a, b) => `${a} of ${b} questions written…`, needKey: 'Please paste your Gemini key first (see instructions above).', writing: 'Gemini is writing the quiz…',
     quota: 'The free quota is used up right now. Please try again in a few minutes.', badKey: 'Invalid key', noModel: 'No suitable Gemini model found.',
     connected: 'connected', reconnecting: 'reconnecting…',
     demoQuiz: { title: 'Demo quiz', questions: [
@@ -505,7 +512,7 @@ async function startHosting(quiz){
     return;
   }
   const code = bi + rnd(5);
-  H = { quiz, code, client, players: new Map(), qi: -1, phase: 'lobby', qStart: 0, qEnd: 0, timer: null, last: null };
+  H = { quiz, code, client, players: new Map(), qi: -1, phase: 'lobby', qStart: 0, qEnd: 0, timer: null, last: null, auto: lstore.get('ql_auto') === '1', autoT: null };
   client.subscribe(topic(code, 'p'), { qos: 1 });
   client.on('message', (tp, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch(e){ return; } hostMsg(m); });
   client.on('offline', () => setConn(false));
@@ -551,6 +558,29 @@ function hostMsg(m){
     if (answeredCount() >= H.players.size) endQuestion();
   }
 }
+/* --- Automatisch weiter --- */
+const AUTO_REVEAL = 6, AUTO_BOARD = 5; // Sekunden auf Auflösung bzw. Rangliste
+const autoToggle = () => `<label class="chk small autotg"><input type="checkbox" id="hauto" ${H.auto ? 'checked' : ''}> ${t('autoplay')}</label>`;
+function stopAuto(){ clearInterval(H.autoT); H.autoT = null; }
+function bindAutoToggle(onChange){
+  const tg = $('#hauto'); if (!tg) return;
+  tg.onchange = () => { H.auto = tg.checked; lstore.set('ql_auto', H.auto ? '1' : null); if (onChange) onChange(); };
+}
+function autoAdvance(btnId, label, secs, phase, fn){
+  const run = () => {
+    stopAuto();
+    const b = $('#' + btnId); if (!b) return;
+    if (!H.auto) { b.textContent = label; return; }
+    let left = secs;
+    const step = () => {
+      if (H.phase !== phase || !$('#' + btnId)) return stopAuto();
+      if (left <= 0) { stopAuto(); fn(); return; }
+      b.textContent = `${label} (${left--})`;
+    };
+    step(); H.autoT = setInterval(step, 1000);
+  };
+  bindAutoToggle(run); run();
+}
 function updateAnswered(){
   const el = $('#hans'); if (el) el.textContent = t('answersCount', answeredCount(), H.players.size);
   // Avatarleiste: halb durchsichtig, voll sichtbar sobald geantwortet
@@ -572,14 +602,15 @@ function hostLobby(){
     <h2 class="bigtitle">${esc(H.quiz.title)}</h2>
     <div class="qtop"><span>${t('inLobby', n)}</span><button class="btn ghost" id="hcopy">${t('copyJoin')}</button></div>
     <div class="chips">${[...H.players.values()].map(p => `<span class="chip">${avImg(p.av)}${esc(p.name)}</span>`).join('') || `<span class="muted">${t('waitPlayers')}</span>`}</div>
-    <div class="controls"><button class="btn big" id="hgo" ${n ? '' : 'disabled'}>${t('start')}</button></div>
+    <div class="controls">${autoToggle()}<button class="btn big" id="hgo" ${n ? '' : 'disabled'}>${t('start')}</button></div>
   </div>`;
   $('#hgo').onclick = () => startQuestion(0);
+  bindAutoToggle();
   $('#hcopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#hcopy').textContent = t('copied'); } catch(e){ $('#hcopy').textContent = url; } };
 }
 
 function startQuestion(i){
-  H.qi = i; H.phase = 'question';
+  stopAuto(); H.qi = i; H.phase = 'question';
   const Q = cur();
   H.qStart = Date.now(); H.qEnd = H.qStart + Q.time * 1000;
   hpub(questionMsg());
@@ -622,9 +653,10 @@ function endQuestion(){
     <div class="qtext">${esc(Q.q)}</div>
     <div class="answers">${Q.answers.map((a, k) => `<div class="ans ${COLORS[k]} ${Q.correct.includes(k) ? 'ok' : 'dim'}">
       <span class="shape">${Q.correct.includes(k) ? '✓' : SHAPES[k]}</span><span>${esc(a)}</span><span class="cnt">${counts[k]}</span></div>`).join('')}</div>
-    <div class="controls"><button class="btn big" id="hnext">${t('toBoard')}</button></div>
+    <div class="controls">${autoToggle()}<button class="btn big" id="hnext">${t('toBoard')}</button></div>
   </div>`;
-  $('#hnext').onclick = hostLeaderboard;
+  $('#hnext').onclick = () => { stopAuto(); hostLeaderboard(); };
+  autoAdvance('hnext', t('toBoard'), AUTO_REVEAL, 'reveal', hostLeaderboard);
 }
 
 function hostLeaderboard(){
@@ -633,13 +665,15 @@ function hostLeaderboard(){
   app.innerHTML = `${statusBadge()}<div class="host">
     <h2 class="bigtitle">${t('leaderboard')}</h2>
     <div class="lb">${ranked().slice(0, 5).map((p, i) => `<div class="lbrow" style="animation-delay:${i * 80}ms"><span class="pos">${i + 1}</span>${avImg(p.av)}<span class="nm">${esc(p.name)}</span>${p.last ? `<span class="plus">+${p.last}</span>` : ''}<span>${p.score}</span></div>`).join('')}</div>
-    <div class="controls"><button class="btn big" id="hnext">${last ? t('final') : t('next')}</button></div>
+    <div class="controls">${autoToggle()}<button class="btn big" id="hnext">${last ? t('final') : t('next')}</button></div>
   </div>`;
-  $('#hnext').onclick = () => last ? finish() : startQuestion(H.qi + 1);
+  const go = () => last ? finish() : startQuestion(H.qi + 1);
+  $('#hnext').onclick = () => { stopAuto(); go(); };
+  autoAdvance('hnext', last ? t('final') : t('next'), AUTO_BOARD, 'board', go);
 }
 
 function finish(){
-  H.phase = 'end';
+  stopAuto(); H.phase = 'end';
   const r = ranked(), res = {};
   r.forEach((p, i) => res[p.id] = { r: i + 1, s: p.score });
   hpub({ t: 'end', podium: r.slice(0, 3).map(p => ({ name: p.name, score: p.score, av: p.av || '' })), res, total: r.length });
@@ -791,19 +825,51 @@ async function geminiModel(key){
   if (!pick) throw new Error(t('noModel'));
   return pick;
 }
-async function askGemini(key, prompt){
+// Gemini antwortet gestreamt (Server-Sent Events); onText bekommt den bisher geschriebenen Text
+async function askGemini(key, prompt, onText = () => {}){
   const model = await geminiModel(key);
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+  const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body
   });
-  const j = await r.json();
   if (!r.ok) {
+    let j = {}; try { j = await r.json(); } catch(e){}
+    if (Array.isArray(j)) j = j[0] || {};
     if (r.status === 429) throw new Error(t('quota'));
     if (r.status === 404) lstore.set('ql_gemini_model', null);
     throw new Error(j.error?.message || (t('error') + r.status));
   }
-  return (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
+  let text = '', buf = '';
+  const take = line => {
+    if (!line.startsWith('data:')) return;
+    try {
+      const j = JSON.parse(line.slice(5).trim());
+      if (j.error) throw new Error(j.error.message);
+      const parts = j.candidates?.[0]?.content?.parts || [];
+      text += parts.filter(x => !x.thought).map(x => x.text || '').join('');
+      onText(text);
+    } catch(e){ if (e.message && !/JSON/.test(e.message)) throw e; }
+  };
+  if (r.body && r.body.getReader) {
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let k; while ((k = buf.indexOf('\n')) >= 0) { take(buf.slice(0, k).trim()); buf = buf.slice(k + 1); }
+    }
+    take(buf.trim());
+  } else (await r.text()).split('\n').forEach(l => take(l.trim()));
+  return text;
+}
+function genProgress(text){
+  const done = (text.match(/"correct"\s*:/g) || []).length;
+  const m = [...text.matchAll(/"q"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].pop();
+  const bar = $('#gbar'), st = $('#gstat'), wrap = $('#gprog');
+  if (!bar) return;
+  if (done || m) wrap.classList.remove('wait');
+  bar.style.width = Math.min(97, Math.round(done / G.count * 100)) + '%';
+  st.textContent = t('progQ', Math.min(done, G.count), G.count);
+  const last = $('#glast'); if (last && m) { try { last.textContent = '„' + JSON.parse('"' + m[1] + '"') + '“'; } catch(e){} }
 }
 
 function readG(){
@@ -857,11 +923,14 @@ function renderGenerator(errMsg = ''){
     const key = lstore.get('ql_gemini_key');
     if (!key) return err(t('needKey'));
     const btn = $('#ggo'); btn.disabled = true; btn.textContent = t('writing'); err('');
+    btn.insertAdjacentHTML('afterend', `<div class="gprog wait" id="gprog"><div class="bar"><div id="gbar" style="width:0%"></div></div>
+      <div class="gstat"><span id="gstat">${t('progStart')}</span></div><div class="glast muted small" id="glast"></div></div>`);
     try {
-      const raw = parseJsonLoose(await askGemini(key, makePrompt()));
+      const raw = parseJsonLoose(await askGemini(key, makePrompt(), genProgress));
+      const bar = $('#gbar'); if (bar) bar.style.width = '100%';
       raw.time = raw.time || G.time;
       prepareQuiz(normalizeQuiz(raw), true);
-    } catch(e){ btn.disabled = false; btn.textContent = t('create'); err(t('error') + e.message); }
+    } catch(e){ $('#gprog')?.remove(); btn.disabled = false; btn.textContent = t('create'); err(t('error') + e.message); }
   };
 }
 
@@ -904,7 +973,7 @@ function avatarUrl(av){
   av = cleanAv(av); if (!av) return '';
   const f = av.g === 'f';
   return 'https://api.dicebear.com/9.x/adventurer/svg?' + [
-    'seed=' + av.seed, 'backgroundColor=' + av.bg, 'hairColor=' + av.hair, 'skinColor=' + av.skin,
+    'seed=' + av.seed, 'hairColor=' + av.hair, 'skinColor=' + av.skin, 'scale=125', 'translateY=4',
     'hair=' + (f ? range('long', 26) : range('short', 19)),
     'earringsProbability=' + (f ? 35 : 0),
     'features=' + (f ? 'birthmark,blush,freckles' : 'birthmark,blush,freckles,mustache')
@@ -927,7 +996,7 @@ function avPickerHtml(a){
         <button type="button" class="reroll" id="avRoll" title="${t('reroll')}" aria-label="${t('reroll')}">↻</button></div>
       <div class="avside">
         <div class="seg avg"><button type="button" data-g="m" class="${a.g === 'm' ? 'on' : ''}">${t('masc')}</button><button type="button" data-g="f" class="${a.g === 'f' ? 'on' : ''}">${t('fem')}</button></div>
-        <div class="seg avt">${tab('skin')}${tab('hair')}${tab('bg')}</div>
+        <div class="seg avt">${tab('skin')}${tab('hair')}</div>
       </div>
     </div>
     <div class="swgrid" id="avGrid">${SWATCHES.map(c => `<button type="button" data-sw="${c}" style="background:#${c}" class="${a[AV_TARGET] === c ? 'on' : ''}" aria-label="#${c}"></button>`).join('')}</div>
